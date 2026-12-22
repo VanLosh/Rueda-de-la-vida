@@ -142,15 +142,18 @@
         </div>
       </div>
 
-      <!-- Calibration Sliders (ALWAYS VISIBLE & EASY) -->
-      <div class="bg-card border border-zinc-800/80 rounded-3xl p-4">
-        <div class="flex items-center justify-between mb-3">
+      <!-- Calibration Sliders (COLLAPSIBLE to prevent accidental touch while scrolling) -->
+      <div class="bg-card border border-zinc-800/80 rounded-3xl overflow-hidden">
+        <button id="btn-toggle-sliders" type="button" class="w-full p-4 flex items-center justify-between text-left active:bg-zinc-800/40 transition">
           <div>
             <h3 class="text-sm font-bold text-white flex items-center gap-1.5"><span>🎚️</span> Ajusta tu punto de partida</h3>
-            <p class="text-[11px] text-zinc-400">Desliza del 1 al 10 cómo te sientes hoy</p>
+            <p class="text-[11px] text-zinc-400">Toca para abrir/cerrar y calibrar del 1 al 10</p>
           </div>
+          <span id="sliders-chevron" class="text-zinc-400 text-sm transition-transform duration-200">▼</span>
+        </button>
+        <div id="baseline-sliders-wrapper" class="hidden px-4 pb-4">
+          <div id="baseline-sliders-container" class="space-y-3"></div>
         </div>
-        <div id="baseline-sliders-container" class="space-y-3"></div>
       </div>
 
       <!-- Quick Screen Time Card -->
@@ -1069,6 +1072,16 @@
     document.querySelectorAll('.yt-preset-btn').forEach(b => b.onclick = () => loadYT(b.dataset.yt === 'clear' ? null : b.dataset.yt));
 
     // Init
+    const toggleSlidersBtn = document.getElementById('btn-toggle-sliders');
+    const slidersWrapper = document.getElementById('baseline-sliders-wrapper');
+    const slidersChevron = document.getElementById('sliders-chevron');
+    if (toggleSlidersBtn && slidersWrapper && slidersChevron) {
+      toggleSlidersBtn.onclick = () => {
+        const isHidden = slidersWrapper.classList.toggle('hidden');
+        slidersChevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+      };
+    }
+
     switchTab('dashboard');
     setSound('none');
     updateTimerUI();
