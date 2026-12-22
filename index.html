@@ -1,0 +1,347 @@
+<!-- ... existing code ... -->
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">Rueda de la Vida OS</h1>
+          <p class="text-[11px] text-zinc-400 truncate">v2 · Datos locales seguros</p>
+        </div>
+      </div>
+
+      <!-- Tokens + Backup Controls -->
+<!-- ... existing code ... -->
+          <div class="relative w-full h-[300px] sm:h-[340px] flex items-center justify-center">
+            <canvas id="radarChart"></canvas>
+          </div>
+
+          <!-- Collapsible Baseline Sliders (1-10) -->
+          <details class="mt-4 pt-4 border-t border-zinc-800/80 group" open>
+            <summary class="cursor-pointer list-none flex items-center justify-between text-xs sm:text-sm font-semibold text-zinc-200 hover:text-white transition select-none">
+              <span class="flex items-center gap-2">
+                <span>🎚️</span>
+                <span>Ajustar punto de partida (1-10)</span>
+              </span>
+              <span class="text-zinc-400 group-open:rotate-180 transition-transform text-xs">▼</span>
+            </summary>
+            <p class="text-[11px] text-zinc-400 mt-2 mb-3">
+              Calibra tu nivel base en cada área. El puntaje total suma o resta el impacto neto de tus hábitos y pomodoros registrados (0 a 100).
+            </p>
+            <div id="baseline-sliders-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </details>
+        </div>
+
+        <!-- Screen Time Tracker + Quick Category Bars -->
+<!-- ... existing code ... -->
+        <div class="grid grid-cols-2 gap-3">
+          <div id="habit-tokens-wrap">
+            <label class="block text-xs font-medium text-zinc-400 mb-1">Tokens que da</label>
+            <input id="habit-tokens" type="number" min="1" max="100" value="3" class="w-full bg-slatebg-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-amber-400 focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label id="habit-impact-label" class="block text-xs font-medium text-zinc-400 mb-1">Impacto Rueda (pts)</label>
+            <input id="habit-impact" type="number" min="1" max="30" value="4" class="w-full bg-slatebg-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <!-- Quick Token Preset Suggestions for Habits -->
+        <div id="habit-presets-wrap" class="space-y-1.5">
+          <p class="text-[11px] font-medium text-zinc-400">Sugerencias rápidas de tokens:</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-habit-preset="2" class="habit-preset-chip text-left p-2 rounded-xl bg-slatebg-950 border border-zinc-700 hover:border-emerald-500/70 transition">
+              <span class="block text-xs font-bold text-emerald-400">Básico: 2</span>
+              <span class="block text-[10px] text-zinc-500">Simple / Diario</span>
+            </button>
+            <button type="button" data-habit-preset="5" class="habit-preset-chip text-left p-2 rounded-xl bg-slatebg-950 border border-zinc-700 hover:border-amber-500/70 transition">
+              <span class="block text-xs font-bold text-amber-400">Medio: 5</span>
+              <span class="block text-[10px] text-zinc-500">Esfuerzo real</span>
+            </button>
+            <button type="button" data-habit-preset="10" class="habit-preset-chip text-left p-2 rounded-xl bg-slatebg-950 border border-zinc-700 hover:border-rose-500/70 transition">
+              <span class="block text-xs font-bold text-rose-400">Difícil: 10</span>
+              <span class="block text-[10px] text-zinc-500">Alta fricción</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+<!-- ... existing code ... -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1">Costo en tokens</label>
+            <input id="reward-cost" type="number" min="1" max="500" value="15" required class="w-full bg-slatebg-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-amber-400 font-semibold focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1">Emoji</label>
+            <input id="reward-emoji" type="text" maxlength="4" value="🎁" class="w-full bg-slatebg-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+        </div>
+        <!-- Quick Cost Preset Suggestions for Rewards -->
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-medium text-zinc-400">Sugerencias rápidas de costo:</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-reward-preset="10" class="reward-preset-chip text-left p-2 rounded-xl bg-slatebg-950 border border-zinc-700 hover:border-emerald-500/70 transition">
+              <span class="block text-xs font-bold text-emerald-400">Pequeño: 10</span>
+              <span class="block text-[10px] text-zinc-500">30m redes</span>
+            </button>
+            <button type="button" data-reward-preset="20" class="reward-preset-chip text-left p-2 rounded-xl bg-slatebg-950 border border-zinc-700 hover:border-amber-500/70 transition">
+              <span class="block text-xs font-bold text-amber-400">Medio: 20</span>
+              <span class="block text-[10px] text-zinc-500">1h juegos / 1 cap.</span>
+            </button>
+            <button type="button" data-reward-preset="30" class="reward-preset-chip text-left p-2 rounded-xl bg-slatebg-950 border border-zinc-700 hover:border-orange-500/70 transition">
+              <span class="block text-xs font-bold text-orange-400">Grande: 30</span>
+              <span class="block text-[10px] text-zinc-500">Comida chatarra</span>
+            </button>
+            <button type="button" data-reward-preset="50" class="reward-preset-chip text-left p-2 rounded-xl bg-slatebg-950 border border-zinc-700 hover:border-indigo-500/70 transition">
+              <span class="block text-xs font-bold text-indigo-400">Lujo: 50</span>
+              <span class="block text-[10px] text-zinc-500">Salida / capricho</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+<!-- ... existing code ... -->
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    const STORAGE_KEY = 'rueda_os_data';
+    const CURRENT_SCHEMA_VERSION = 2;
+
+    const CATEGORIES = [
+// ... existing code ...
+    function getDefaultState() {
+      return {
+        schemaVersion: CURRENT_SCHEMA_VERSION,
+        tokens: 0,
+        pomodorosCompleted: 0,
+        baseScores: {
+          'Salud y Energía': 5,
+          'Finanzas': 5,
+          'Crecimiento': 5,
+          'Relaciones': 5,
+          'Entorno/Hogar': 5,
+          'Espiritualidad': 5
+        },
+        impactDeltas: {
+          'Salud y Energía': 0,
+          'Finanzas': 0,
+          'Crecimiento': 0,
+          'Relaciones': 0,
+          'Entorno/Hogar': 0,
+          'Espiritualidad': 0
+        },
+        scores: {
+          'Salud y Energía': 50,
+          'Finanzas': 50,
+          'Crecimiento': 50,
+          'Relaciones': 50,
+          'Entorno/Hogar': 50,
+          'Espiritualidad': 50
+        },
+        screenTime: {
+          goalHours: 10,
+          todayHours: 0,
+          validatedDate: null
+        },
+        habits: [],
+        rewards: [],
+        logs: []
+      };
+    }
+
+    /**
+     * Safe migration & merge (v1 -> v2): preserves older user history and converts scores cleanly.
+     */
+    function loadState() {
+      const defaults = getDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return defaults;
+
+        const baseScores = { ...defaults.baseScores, ...(parsed.baseScores || {}) };
+        const impactDeltas = { ...defaults.impactDeltas, ...(parsed.impactDeltas || {}) };
+        const mergedScores = { ...defaults.scores, ...(parsed.scores || {}) };
+
+        // Migrate v1 scores into baseScores (1-10) + impactDeltas without losing progress
+        if (!parsed.baseScores) {
+          CATEGORIES.forEach(cat => {
+            const existing = typeof mergedScores[cat] === 'number' ? mergedScores[cat] : 50;
+            baseScores[cat] = Math.max(1, Math.min(10, Math.round(existing / 10)));
+            impactDeltas[cat] = existing - (baseScores[cat] * 10);
+          });
+        }
+
+        const finalScores = {};
+        CATEGORIES.forEach(cat => {
+          finalScores[cat] = clampScore((baseScores[cat] ?? 5) * 10 + (impactDeltas[cat] ?? 0));
+        });
+
+        return {
+          ...defaults,
+          ...parsed,
+          schemaVersion: CURRENT_SCHEMA_VERSION,
+          baseScores,
+          impactDeltas,
+          scores: finalScores,
+          screenTime: { ...defaults.screenTime, ...(parsed.screenTime || {}) },
+          habits: Array.isArray(parsed.habits) ? parsed.habits : defaults.habits,
+          rewards: Array.isArray(parsed.rewards) ? parsed.rewards : defaults.rewards,
+          logs: Array.isArray(parsed.logs) ? parsed.logs : defaults.logs
+        };
+      } catch (err) {
+        console.error('Error leyendo localStorage:', err);
+        return defaults;
+      }
+    }
+
+    function recalculateScore(cat) {
+      const base = Math.max(1, Math.min(10, parseInt(state.baseScores[cat], 10) || 5));
+      const delta = typeof state.impactDeltas[cat] === 'number' ? state.impactDeltas[cat] : 0;
+      state.baseScores[cat] = base;
+      state.impactDeltas[cat] = delta;
+      state.scores[cat] = clampScore(base * 10 + delta);
+    }
+
+    function saveState() {
+// ... existing code ...
+    function renderAll() {
+      renderKPIs();
+      renderRadarChart();
+      renderBaselineSliders();
+      renderCategoryBars();
+      renderScreenTime();
+      renderHabitCategoryFilters();
+      renderHabits();
+      renderShop();
+      renderHistory();
+      populateCategorySelects();
+    }
+
+    function renderBaselineSliders() {
+      const container = document.getElementById('baseline-sliders-container');
+      if (!container) return;
+      container.innerHTML = CATEGORIES.map(cat => {
+        const base = state.baseScores[cat] ?? 5;
+        const total = state.scores[cat] ?? 50;
+        return `
+          <div class="bg-slatebg-950/80 border border-zinc-800/80 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-medium text-zinc-200 truncate pr-2">${cat}</span>
+              <span class="shrink-0 tabular-nums font-semibold">
+                <span class="text-zinc-400">Base ${base}/10</span>
+                <span class="text-zinc-600 mx-1">·</span>
+                <span class="text-emerald-400">${total}/100</span>
+              </span>
+            </div>
+            <input
+              type="range"
+              min="1"
+              max="10"
+              step="1"
+              value="${base}"
+              data-base-cat="${cat}"
+              class="baseline-slider w-full accent-emerald-500 cursor-pointer"
+            />
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.baseline-slider').forEach(slider => {
+        slider.addEventListener('input', (e) => {
+          const cat = e.target.dataset.baseCat;
+          const val = parseInt(e.target.value, 10) || 5;
+          state.baseScores[cat] = val;
+          recalculateScore(cat);
+          saveState();
+          renderKPIs();
+          renderRadarChart();
+          renderCategoryBars();
+          // Update label inline for smooth dragging
+          const card = e.target.closest('div');
+          const labelSpan = card.querySelector('.tabular-nums');
+          if (labelSpan) {
+            labelSpan.innerHTML = `<span class="text-zinc-400">Base ${val}/10</span><span class="text-zinc-600 mx-1">·</span><span class="text-emerald-400">${state.scores[cat]}/100</span>`;
+          }
+        });
+      });
+    }
+
+    function renderKPIs() {
+// ... existing code ...
+    window.logHabit = function (id) {
+      const h = state.habits.find(x => x.id === id);
+      if (!h) return;
+
+      if (h.type === 'positive') {
+        state.tokens += h.tokens;
+        state.impactDeltas[h.category] = (state.impactDeltas[h.category] ?? 0) + h.impact;
+        recalculateScore(h.category);
+        state.logs.unshift({
+          id: 'l_' + Date.now(),
+          date: getTodayKey(),
+          time: getTimeStr(),
+          text: h.name,
+          type: 'positive',
+          tokensDelta: h.tokens,
+          impactDelta: h.impact,
+          category: h.category
+        });
+        showToast(`¡Bien! +${h.tokens} tokens y +${h.impact} pts en ${h.category}`, 'success');
+      } else {
+        state.impactDeltas[h.category] = (state.impactDeltas[h.category] ?? 0) - h.impact;
+        recalculateScore(h.category);
+        state.logs.unshift({
+          id: 'l_' + Date.now(),
+          date: getTodayKey(),
+          time: getTimeStr(),
+          text: h.name,
+          type: 'negative',
+          tokensDelta: 0,
+          impactDelta: h.impact,
+          category: h.category
+        });
+        showToast(`Freno registrado: -${h.impact} pts en ${h.category}`, 'error');
+      }
+      saveState();
+      renderAll();
+    };
+
+    window.deleteHabit = function (id) {
+// ... existing code ...
+    document.getElementById('habit-type').addEventListener('change', (e) => {
+      const isPos = e.target.value === 'positive';
+      document.getElementById('habit-tokens-wrap').classList.toggle('hidden', !isPos);
+      document.getElementById('habit-presets-wrap').classList.toggle('hidden', !isPos);
+      document.getElementById('habit-impact-label').textContent = isPos ? 'Subida Rueda (pts)' : 'Penalización Rueda (pts)';
+    });
+
+    // Quick preset chips for Habit modal
+    document.querySelectorAll('.habit-preset-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('habit-tokens').value = btn.dataset.habitPreset;
+      });
+    });
+
+    document.getElementById('habit-form').addEventListener('submit', (e) => {
+// ... existing code ...
+      habitModal.classList.add('hidden');
+      e.target.reset();
+      document.getElementById('habit-tokens-wrap').classList.remove('hidden');
+      document.getElementById('habit-presets-wrap').classList.remove('hidden');
+      showToast(`Hábito "${name}" creado.`, 'success');
+    });
+
+    const rewardModal = document.getElementById('reward-modal');
+    document.getElementById('btn-open-reward-modal').addEventListener('click', () => rewardModal.classList.remove('hidden'));
+    document.getElementById('btn-close-reward-modal').addEventListener('click', () => rewardModal.classList.add('hidden'));
+    document.getElementById('btn-cancel-reward-modal').addEventListener('click', () => rewardModal.classList.add('hidden'));
+
+    // Quick preset chips for Reward modal
+    document.querySelectorAll('.reward-preset-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('reward-cost').value = btn.dataset.rewardPreset;
+      });
+    });
+
+    document.getElementById('reward-form').addEventListener('submit', (e) => {
+// ... existing code ...
+        state.tokens += reward;
+        state.pomodorosCompleted = (state.pomodorosCompleted || 0) + 1;
+        state.impactDeltas[category] = (state.impactDeltas[category] ?? 0) + 3;
+        recalculateScore(category);
+        state.logs.unshift({
+          id: 'l_' + Date.now(),
+// ... existing code ...
