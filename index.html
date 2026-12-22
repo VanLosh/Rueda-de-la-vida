@@ -133,8 +133,10 @@
         <div class="flex items-center justify-between mb-2">
           <div>
             <h2 class="text-base font-bold text-white">Tu Rueda de la Vida</h2>
-            <p class="text-[11px] text-zinc-400">Se mueve con tus hábitos y ajustes</p>
+            <p class="text-[11px] text-zinc-400">Promedio móvil · últimos 90 días (3 meses)</p>
           </div>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">90 días</span>
+        </div>
           <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">En vivo</span>
         </div>
         <div class="relative w-full h-[270px] flex items-center justify-center">
@@ -360,15 +362,15 @@
       </button>
     </div>
   </nav>
-
-  <!-- MODAL: NEW HABIT -->
+  <!-- MODAL: NEW / EDIT HABIT -->
   <div id="habit-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
     <div class="bg-card border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-extrabold text-white">Nuevo Hábito</h3>
+        <h3 id="habit-modal-title" class="text-lg font-extrabold text-white">Nuevo Hábito</h3>
         <button id="btn-close-habit-modal" class="w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 hover:text-white">&times;</button>
       </div>
       <form id="habit-form" class="space-y-4">
+        <input id="habit-edit-id" type="hidden" value="" />
         <div>
           <label class="block text-xs font-medium text-zinc-400 mb-1">¿Qué hábito quieres registrar?</label>
           <input id="habit-name" type="text" required placeholder="Ej. Caminar 30 min" class="w-full bg-bg border border-zinc-800 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500" />
@@ -546,10 +548,32 @@
 
     function recalcScore(cat) {
       const b = Math.max(1, Math.min(10, parseInt(state.baseScores[cat], 10) || 5));
-      const d = typeof state.impactDeltas[cat] === 'number' ? state.impactDeltas[cat] : 0;
       state.baseScores[cat] = b;
-      state.impactDeltas[cat] = d;
-      state.scores[cat] = clampScore(b * 10 + d);
+
+      // Ventana móvil de los últimos 90 días (3 meses)
+      const now = new Date();
+      const cutoff = new Date(now.getTime() - 90 * 86400000);
+      const cutoffKey = cutoff.toISOString().slice(0, 10);
+
+      const recentLogs = (state.logs || []).filter(l =>
+        l && l.category === cat && l.date >= cutoffKey && typeof l.impactDelta === 'number' && l.impactDelta !== 0
+      );
+
+      // Sumamos el impacto neto de los últimos 90 días y lo suavizamos con el promedio
+      // de días/registros para que un solo fallo no tumbe meses de progreso.
+      let rollingDelta = 0;
+      if (recentLogs.length > 0) {
+        const netImpact = recentLogs.reduce((acc, l) => {
+          const signed = l.type === 'negative' ? -Math.abs(l.impactDelta) : Math.abs(l.impactDelta);
+          return acc + signed;
+        }, 0);
+        // Factor de amortiguación: entre más historial tengas en 90 días, más estable es tu rueda
+        const divisor = Math.max(1, Math.sqrt(recentLogs.length));
+        rollingDelta = netImpact / divisor;
+      }
+
+      state.impactDeltas[cat] = Math.round(rollingDelta);
+      state.scores[cat] = clampScore(b * 10 + rollingDelta);
     }
 
     let state = loadState();
@@ -757,7 +781,8 @@
                     <button onclick="logHabit('${h.id}')" class="px-3.5 py-2.5 rounded-2xl text-xs font-extrabold active:scale-95 transition ${pos ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'}">
                       ${pos ? '+1' : '-1'}
                     </button>
-                    <button onclick="deleteHabit('${h.id}')" class="p-2 text-zinc-600 hover:text-rose-400">✕</button>
+                    <button onclick="editHabit('${h.id}')" title="Editar hábito" class="p-2 text-zinc-500 hover:text-amber-400">✏️</button>
+                    <button onclick="deleteHabit('${h.id}')" title="Eliminar hábito" class="p-2 text-zinc-600 hover:text-rose-400">✕</button>
                   </div>
                 </div>
               `;
@@ -811,16 +836,14 @@
       if (!h) return;
       if (h.type === 'positive') {
         state.tokens += h.tokens;
-        state.impactDeltas[h.category] = (state.impactDeltas[h.category] ?? 0) + h.impact;
+        state.logs.unshift({ id: 'l_' + Date.now(), date: getTodayKey(), time: getTimeStr(), text: h.name, category: h.category, type: 'positive', tokensDelta: h.tokens, impactDelta: h.impact });
         recalcScore(h.category);
         updateStreak();
-        state.logs.unshift({ id: 'l_' + Date.now(), date: getTodayKey(), time: getTimeStr(), text: h.name, type: 'positive', tokensDelta: h.tokens, impactDelta: h.impact });
         showToast(`+${h.tokens} tk · ${h.name}`);
       } else {
-        state.impactDeltas[h.category] = (state.impactDeltas[h.category] ?? 0) - h.impact;
+        state.logs.unshift({ id: 'l_' + Date.now(), date: getTodayKey(), time: getTimeStr(), text: h.name, category: h.category, type: 'negative', tokensDelta: 0, impactDelta: h.impact });
         recalcScore(h.category);
-        state.logs.unshift({ id: 'l_' + Date.now(), date: getTodayKey(), time: getTimeStr(), text: h.name, type: 'negative', tokensDelta: 0, impactDelta: h.impact });
-        showToast(`-${h.impact}% · ${h.name}`, 'error');
+        showToast(`Registrado en 90d · ${h.name}`, 'error');
       }
       saveState(); renderAll();
     };
@@ -851,15 +874,13 @@
       state.screenTime = { goalHours: g, todayHours: a, validatedDate: getTodayKey() };
       if (a <= g) {
         state.tokens += 10;
-        state.impactDeltas['Productividad y Enfoque'] += 8;
+        state.logs.unshift({ id: 'l_' + Date.now(), date: getTodayKey(), time: getTimeStr(), text: `Pantalla OK (${a}h/${g}h)`, category: 'Productividad y Enfoque', type: 'positive', tokensDelta: 10, impactDelta: 8 });
         recalcScore('Productividad y Enfoque');
-        state.logs.unshift({ id: 'l_' + Date.now(), date: getTodayKey(), time: getTimeStr(), text: `Pantalla OK (${a}h/${g}h)`, type: 'positive', tokensDelta: 10, impactDelta: 8 });
         showToast('¡Meta cumplida! +10 tokens');
       } else {
-        state.impactDeltas['Productividad y Enfoque'] -= 8;
+        state.logs.unshift({ id: 'l_' + Date.now(), date: getTodayKey(), time: getTimeStr(), text: `Pantalla excedida (${a}h/${g}h)`, category: 'Productividad y Enfoque', type: 'negative', tokensDelta: 0, impactDelta: 8 });
         recalcScore('Productividad y Enfoque');
-        state.logs.unshift({ id: 'l_' + Date.now(), date: getTodayKey(), time: getTimeStr(), text: `Pantalla excedida (${a}h/${g}h)`, type: 'negative', tokensDelta: 0, impactDelta: 8 });
-        showToast(`Excedido (${a}h). -8% en Enfoque`, 'error');
+        showToast(`Excedido (${a}h). Impacto suavizado en 90d`, 'error');
       }
       saveState(); renderAll();
     };
@@ -905,12 +926,64 @@
     });
 
     const habitModal = document.getElementById('habit-modal');
-    document.getElementById('btn-open-habit-modal').onclick = () => habitModal.classList.remove('hidden');
-    document.getElementById('btn-close-habit-modal').onclick = () => habitModal.classList.add('hidden');
-    document.getElementById('habit-type').onchange = (e) => {
-      const pos = e.target.value === 'positive';
+    const habitModalTitle = document.getElementById('habit-modal-title');
+    const habitEditIdInput = document.getElementById('habit-edit-id');
+
+    function syncHabitModalTypeUI(type) {
+      const pos = type === 'positive';
       document.getElementById('habit-tokens-wrap').classList.toggle('hidden', !pos);
       document.getElementById('habit-presets-wrap').classList.toggle('hidden', !pos);
+    }
+
+    document.getElementById('btn-open-habit-modal').onclick = () => {
+      habitEditIdInput.value = '';
+      habitModalTitle.textContent = 'Nuevo Hábito';
+      document.getElementById('habit-form').reset();
+      document.getElementById('habit-type').value = 'positive';
+      document.getElementById('habit-tokens').value = 5;
+      document.getElementById('habit-impact').value = 6;
+      syncHabitModalTypeUI('positive');
+      habitModal.classList.remove('hidden');
+    };
+
+    window.editHabit = (id) => {
+      const h = state.habits.find(x => x.id === id);
+      if (!h) return;
+      habitEditIdInput.value = h.id;
+      habitModalTitle.textContent = 'Editar Hábito';
+      document.getElementById('habit-name').value = h.name;
+      document.getElementById('habit-category').value = h.category;
+      document.getElementById('habit-type').value = h.type;
+      document.getElementById('habit-tokens').value = h.tokens ?? 0;
+      document.getElementById('habit-impact').value = h.impact ?? 5;
+      syncHabitModalTypeUI(h.type);
+      habitModal.classList.remove('hidden');
+    };
+
+    document.getElementById('btn-close-habit-modal').onclick = () => habitModal.classList.add('hidden');
+    document.getElementById('habit-type').onchange = (e) => syncHabitModalTypeUI(e.target.value);
+    document.querySelectorAll('.habit-preset-chip').forEach(b => b.onclick = () => document.getElementById('habit-tokens').value = b.dataset.habitPreset);
+    document.getElementById('habit-form').onsubmit = (e) => {
+      e.preventDefault();
+      const name = document.getElementById('habit-name').value.trim();
+      const category = document.getElementById('habit-category').value;
+      const type = document.getElementById('habit-type').value;
+      const tokens = type === 'positive' ? (parseInt(document.getElementById('habit-tokens').value, 10) || 0) : 0;
+      const impact = parseInt(document.getElementById('habit-impact').value, 10) || 5;
+      if (!name) return;
+
+      const editId = habitEditIdInput.value;
+      if (editId) {
+        const idx = state.habits.findIndex(x => x.id === editId);
+        if (idx !== -1) {
+          state.habits[idx] = { ...state.habits[idx], name, category, type, tokens, impact };
+        }
+        showToast('Hábito actualizado.');
+      } else {
+        state.habits.push({ id: 'h_' + Date.now(), name, category, type, tokens, impact });
+        showToast('Hábito guardado.');
+      }
+      saveState(); renderAll(); habitModal.classList.add('hidden'); e.target.reset();
     };
     document.querySelectorAll('.habit-preset-chip').forEach(b => b.onclick = () => document.getElementById('habit-tokens').value = b.dataset.habitPreset);
     document.getElementById('habit-form').onsubmit = (e) => {
@@ -977,9 +1050,9 @@
       if (timerMode === 'work') {
         const rw = parseInt(document.getElementById('pomo-reward-input').value, 10) || 5;
         const cat = document.getElementById('pomo-category-select').value || 'Productividad y Enfoque';
-        const mins = parseInt(document.getElementById('pomo-work-input').value, 10) || 25;
-        state.tokens += rw; state.impactDeltas[cat] += 6; recalcScore(cat); updateStreak();
-        state.logs.unshift({ id: 'l_' + Date.now(), date: getTodayKey(), time: getTimeStr(), text: `Pomodoro ${mins} min`, type: 'positive', tokensDelta: rw, impactDelta: 6 });
+        state.tokens += rw; updateStreak();
+        state.logs.unshift({ id: 'l_' + Date.now(), date: getTodayKey(), time: getTimeStr(), text: `Pomodoro ${mins} min`, category: cat, type: 'positive', tokensDelta: rw, impactDelta: 6 });
+        recalcScore(cat);
         saveState(); renderAll(); showToast(`¡Bloque completado! +${rw} tk`);
         timerMode = 'break'; remSec = (parseInt(document.getElementById('pomo-break-input').value, 10) || 5) * 60;
       } else {
