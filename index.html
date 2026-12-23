@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Rueda de la Vida — Piloto</title>
-  <!-- Tailwind CSS -->
+  <title>Rueda de la Vida OS - Piloto</title>
+  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Fuente Inter -->
+  <!-- Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -15,1787 +15,1278 @@
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: {
-            surface: '#111827',
-            card: '#1f2937',
-            accent: '#10b981',
-          }
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
         }
       }
     };
   </script>
   <style>
-    * { -webkit-tap-highlight-color: transparent; }
-    body { font-family: 'Inter', sans-serif; background-color: #0b0f19; color: #f3f4f6; }
-    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0.75rem); }
-    /* Ocultar scrollbar manteniendo scroll */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #030712;
+      color: #f9fafb;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #111827; }
+    ::-webkit-scrollbar-thumb { background: #374151; border-radius: 9999px; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#0b0f19] text-gray-100 select-none">
+<body class="bg-gray-950 text-gray-100 min-h-screen pb-24 selection:bg-emerald-500/30">
 
-  <!-- HEADER FIJO -->
-  <header class="sticky top-0 z-30 bg-[#0b0f19]/90 backdrop-blur-md border-b border-gray-800/80 px-4 py-3 flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-900/30">
-        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="9" />
-          <path stroke-linecap="round" d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" opacity="0.7" />
-        </svg>
-      </div>
-      <div>
-        <h1 class="text-sm font-bold leading-tight tracking-tight">Rueda de la Vida</h1>
-        <p id="header-date" class="text-[11px] text-gray-400">Cargando...</p>
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none max-w-sm ml-auto"></div>
+
+  <!-- CONFIRM MODAL -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-gray-900 border border-gray-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+      <h3 id="confirm-title" class="text-base font-bold text-white mb-2">¿Estás seguro?</h3>
+      <p id="confirm-message" class="text-xs text-gray-400 mb-5 leading-relaxed"></p>
+      <div class="flex gap-2 justify-end">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gray-800 hover:bg-gray-700 text-gray-200 transition">Cancelar</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">Confirmar</button>
       </div>
     </div>
+  </div>
 
-    <div class="flex items-center gap-2">
-      <!-- Contador de Tokens -->
-      <div class="flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/30 text-amber-300 px-3 py-1 rounded-full text-xs font-bold">
-        <span>🪙</span>
-        <span id="token-count">0</span>
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-gray-950/90 backdrop-blur-md border-b border-gray-800/80">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path stroke-linecap="round" d="M12 3v18M3 12h18"></path>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm font-bold text-white truncate">Rueda de la Vida OS</h1>
+          <p class="text-[10px] text-gray-400 truncate">Piloto · Ventana móvil 90 días</p>
+        </div>
       </div>
-      <!-- Botón perpetuo de Pantalla Completa -->
-      <button id="fullscreen-btn" onclick="toggleFullscreen()" title="Pantalla completa"
-        class="p-2 rounded-xl bg-gray-800/80 hover:bg-gray-700 border border-gray-700 text-gray-200 transition active:scale-95">
-        <svg id="fs-icon-enter" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-        </svg>
-        <svg id="fs-icon-exit" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 9L4 4m0 0v4m0-4h4m7 5l5-5m0 0h-4m4 0v4M9 15l-5 5m0 0h4m-4 0v-4m11 1l5 5m0 0v-4m0 4h-4" />
-        </svg>
-      </button>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-2.5 py-1">
+          <span class="text-xs">🪙</span>
+          <span id="header-tokens" class="text-sm font-extrabold text-emerald-400 tabular-nums">0</span>
+        </div>
+        <button id="btn-fullscreen" title="Pantalla completa" class="p-2 rounded-xl bg-gray-900 border border-gray-800 text-gray-400 hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"></path>
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- CONTENIDO PRINCIPAL -->
-  <main class="flex-1 overflow-y-auto px-4 pt-4 pb-28 max-w-2xl w-full mx-auto">
+  <!-- MAIN CONTENT -->
+  <main class="max-w-lg mx-auto px-4 py-4 space-y-5">
 
-    <!-- ==================== TAB 1: RUEDA ==================== -->
-    <section id="tab-rueda" class="space-y-4">
-      <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 shadow-xl">
-        <div class="flex items-center justify-between mb-3">
+    <!-- ==================== TAB: RUEDA ==================== -->
+    <section id="tab-wheel" class="tab-panel space-y-5">
+      <!-- Radar Card -->
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
           <div>
-            <h2 class="text-base font-bold">Balance General</h2>
-            <p class="text-xs text-gray-400">Promedio móvil · Últimos 90 días</p>
+            <h2 class="text-sm font-bold text-white">Tu Rueda de la Vida</h2>
+            <p class="text-[11px] text-gray-400">Promedio general: <span id="wheel-avg" class="font-bold text-emerald-400">50%</span></p>
           </div>
-          <span id="avg-score-badge" class="text-sm font-extrabold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 rounded-full">0%</span>
+          <span id="today-label" class="text-[10px] font-medium px-2 py-1 rounded-full bg-gray-800 text-gray-300"></span>
         </div>
 
-        <!-- SVG Radar Rueda de la Vida -->
-        <div class="flex justify-center my-2">
-          <svg id="wheel-svg" viewBox="0 0 320 320" class="w-full max-w-[290px] h-auto"></svg>
+        <!-- Smooth Circular Radar SVG -->
+        <div class="flex items-center justify-center py-2">
+          <svg id="radar-svg" viewBox="0 0 320 320" class="w-full max-w-[300px] h-auto"></svg>
         </div>
+
+        <!-- Single Collapsible Drawer for All Areas & Sliders -->
+        <details class="mt-2 border-t border-gray-800 pt-3 group">
+          <summary class="flex items-center justify-between cursor-pointer select-none py-1 text-xs font-semibold text-gray-300 hover:text-white">
+            <span>Áreas y Punto de Partida (Sliders)</span>
+            <span class="text-gray-500 transition-transform group-open:rotate-180">▼</span>
+          </summary>
+          <div id="areas-list" class="mt-3 space-y-3"></div>
+        </details>
       </div>
 
-      <!-- Lista de Áreas -->
-      <details class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 shadow-xl group">
-        <summary class="list-none cursor-pointer flex items-center justify-between">
-          <div>
-            <h3 class="text-sm font-bold text-white">Áreas y Punto de Partida</h3>
-            <p class="text-[11px] text-gray-400">Despliega para ver y ajustar los sliders de las 6 áreas</p>
-          </div>
-          <span class="text-xs text-gray-400 transition-transform group-open:rotate-180">▼</span>
-        </summary>
-        <div id="areas-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 pt-3 border-t border-gray-800"></div>
-      </details>
-
-      <!-- Tarjetas de Metas Diarias Personalizables -->
+      <!-- Customizable Daily Goal Cards -->
       <div class="space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-sm font-bold text-white">Metas Diarias</h3>
-            <p class="text-[11px] text-gray-400">Personaliza tus tarjetas (pantalla, agua, pasos, km...)</p>
+            <h2 class="text-sm font-bold text-white">Metas Diarias</h2>
+            <p class="text-[11px] text-gray-400">Tarjetas medibles y personalizables</p>
           </div>
-          <button onclick="openMetricModal()"
-            class="bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold px-3 py-1.5 rounded-xl active:scale-95 transition">
+          <button id="btn-open-card-modal" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
             + Tarjeta
           </button>
         </div>
-        <div id="metrics-list" class="space-y-3"></div>
+        <div id="goal-cards-container" class="space-y-3"></div>
       </div>
 
-      <!-- Actividad de Hoy agrupada por Área -->
-      <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 shadow-xl space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-sm font-bold text-white">Actividad de Hoy</h3>
-            <p class="text-[11px] text-gray-400">Agrupada por área · incluye frenos restados</p>
-          </div>
-          <span id="today-summary-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-gray-800 text-gray-300">0 pts</span>
-        </div>
-        <div id="today-activity-by-area" class="space-y-3"></div>
+      <!-- Today Activity Grouped by Area -->
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+        <h3 class="text-sm font-bold text-white mb-3">Actividad de Hoy</h3>
+        <div id="today-activity-container" class="space-y-3"></div>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: HÁBITOS ==================== -->
-    <section id="tab-habitos" class="hidden space-y-4">
-      <div class="flex items-center justify-between">
+    <!-- ==================== TAB: HÁBITOS ==================== -->
+    <section id="tab-habits" class="tab-panel hidden space-y-4">
+      <div class="flex items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-bold">Mis Hábitos</h2>
-          <p class="text-xs text-gray-400">Primordiales, Secundarios y Frenos</p>
+          <h2 class="text-base font-bold text-white">Hábitos</h2>
+          <p class="text-[11px] text-gray-400">Escalera entera: 2×/sem = 3 · 3–4× = 2 · Diario = 1</p>
         </div>
-        <button onclick="openHabitModal()"
-          class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-lg shadow-emerald-900/30 active:scale-95 transition">
-          + Nuevo Hábito
+        <button id="btn-open-habit-modal" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shrink-0">
+          + Hábito
         </button>
       </div>
 
-      <!-- Filtro rápido por rol -->
-      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-        <button onclick="setHabitFilter('all')" data-filter="all" class="habit-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white shrink-0">Todos</button>
-        <button onclick="setHabitFilter('primordial')" data-filter="primordial" class="habit-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-800 text-gray-300 shrink-0">★ Primordiales</button>
-        <button onclick="setHabitFilter('secundario')" data-filter="secundario" class="habit-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-800 text-gray-300 shrink-0">✦ Secundarios</button>
-        <button onclick="setHabitFilter('freno')" data-filter="freno" class="habit-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-800 text-gray-300 shrink-0">⚠ Frenos</button>
+      <!-- Role Filter Pills -->
+      <div class="flex gap-1.5 overflow-x-auto pb-1">
+        <button data-hfilter="all" class="hfilter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-gray-950 shrink-0">Todos</button>
+        <button data-hfilter="primordial" class="hfilter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-900 text-emerald-400 border border-gray-800 shrink-0">Primordiales</button>
+        <button data-hfilter="secundario" class="hfilter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-900 text-sky-400 border border-gray-800 shrink-0">Secundarios</button>
+        <button data-hfilter="freno" class="hfilter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-900 text-rose-400 border border-gray-800 shrink-0">Frenos</button>
       </div>
 
-      <div id="habits-list" class="space-y-2.5"></div>
+      <div id="habits-list" class="space-y-4"></div>
     </section>
 
-    <!-- ==================== TAB 3: POMODORO ==================== -->
-    <section id="tab-pomodoro" class="hidden space-y-4">
-      <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-5 shadow-xl text-center">
-        <p id="pomo-status-label" class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1">
-          Bloque 1/2 · Ciclo 1/2 · Enfoque
-        </p>
+    <!-- ==================== TAB: POMODORO ==================== -->
+    <section id="tab-pomodoro" class="tab-panel hidden space-y-4">
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 text-center">
+        <div id="pomo-mode-badge" class="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 mb-3">
+          Enfoque
+        </div>
 
-        <!-- Reloj -->
-        <div class="my-5 flex flex-col items-center justify-center">
-          <div class="w-52 h-52 rounded-full border-4 border-gray-800 flex flex-col items-center justify-center bg-gray-950/60 shadow-inner relative">
-            <span id="pomo-display" class="text-5xl font-extrabold tracking-tight tabular-nums text-white">45:00</span>
-            <span id="pomo-phase-badge" class="mt-2 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">ENFOQUE</span>
+        <div id="pomo-display" class="text-6xl font-extrabold tracking-tight tabular-nums text-white mb-4">25:00</div>
+
+        <!-- Pending Manual Claim Box -->
+        <div id="pomo-claim-box" class="hidden mb-4 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-left space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-300">Sesión lista para reclamar</span>
+            <span id="pomo-claim-cycles" class="text-[11px] font-semibold text-emerald-200 bg-emerald-500/20 px-2 py-0.5 rounded-full">0 ciclos</span>
+          </div>
+          <p id="pomo-claim-summary" class="text-[11px] text-gray-300"></p>
+          <div class="flex gap-2 pt-1">
+            <button id="btn-pomo-claim" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+              Finalizar y reclamar
+            </button>
+            <button id="btn-pomo-discard" class="px-3 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-semibold transition">
+              Descartar
+            </button>
           </div>
         </div>
 
-        <!-- Botones principales -->
-        <div class="flex items-center justify-center gap-3 mb-4">
-          <button id="pomo-start-btn" onclick="togglePomodoro()"
-            class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-xl shadow-lg active:scale-95 transition min-w-[130px]">
+        <!-- Presets -->
+        <div class="flex flex-wrap justify-center gap-2 mb-5">
+          <button data-work="25" data-break="5" data-reward="5" class="pomo-preset px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-950 border border-gray-800 hover:border-amber-500/50 text-gray-200">25/5</button>
+          <button data-work="45" data-break="15" data-reward="10" class="pomo-preset px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-950 border border-gray-800 hover:border-amber-500/50 text-gray-200">45/15</button>
+          <button data-work="50" data-break="10" data-reward="12" class="pomo-preset px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-950 border border-gray-800 hover:border-amber-500/50 text-gray-200">50/10</button>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex justify-center gap-2.5 mb-5">
+          <button id="btn-pomo-start" class="flex-1 max-w-[150px] py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-sm transition">
             Iniciar
           </button>
-          <button onclick="skipPomodoroModule()" title="Saltar módulo"
-            class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 font-semibold px-4 py-3 rounded-xl active:scale-95 transition">
-            Siguiente ⏭
+          <button id="btn-pomo-reset" class="px-4 py-3 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold text-xs border border-gray-700 transition">
+            Reiniciar
           </button>
-          <button onclick="resetPomodoro()" title="Reiniciar sesión"
-            class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-300 font-semibold px-4 py-3 rounded-xl active:scale-95 transition">
-            ↺
+          <button id="btn-pomo-skip" class="px-3.5 py-3 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-400 font-semibold text-xs border border-gray-700 transition">
+            Saltar
           </button>
         </div>
 
-        <!-- Auto-switch toggle -->
-        <label class="inline-flex items-center gap-2.5 cursor-pointer bg-gray-800/60 px-4 py-2 rounded-xl border border-gray-700/70">
-          <input type="checkbox" id="pomo-autoswitch" onchange="savePomoConfig()" class="w-4 h-4 accent-emerald-500 rounded" />
-          <span class="text-xs font-medium text-gray-200">Cambio automático entre módulos</span>
-        </label>
+        <!-- Session Structure -->
+        <div class="grid grid-cols-2 gap-3 text-left pt-4 border-t border-gray-800">
+          <div>
+            <label class="block text-[10px] text-gray-400 mb-1">Enfoque (min)</label>
+            <input id="pomo-work-input" type="number" min="1" max="180" value="25" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-gray-400 mb-1">Descanso (min)</label>
+            <input id="pomo-break-input" type="number" min="1" max="60" value="5" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-gray-400 mb-1">Tokens / ciclo</label>
+            <input id="pomo-reward-input" type="number" min="1" max="50" value="5" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-emerald-400 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-gray-400 mb-1">Área que nutre</label>
+            <select id="pomo-category-select" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-2 py-2 text-xs text-white focus:outline-none focus:border-amber-500"></select>
+          </div>
+        </div>
       </div>
 
-      <!-- Configuración de Bloques, Ciclos y Módulos -->
-      <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 space-y-3">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Estructura de Sesión</h3>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-          <div>
-            <label class="block text-gray-400 mb-1">Enfoque (min)</label>
-            <input type="number" id="pomo-focus-min" min="1" max="180" value="45" onchange="applyPomoSettings()"
-              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white font-semibold" />
-          </div>
-          <div>
-            <label class="block text-gray-400 mb-1">Descanso corto (min)</label>
-            <input type="number" id="pomo-break-min" min="1" max="60" value="15" onchange="applyPomoSettings()"
-              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white font-semibold" />
-          </div>
-          <div>
-            <label class="block text-gray-400 mb-1">Descanso largo (min)</label>
-            <input type="number" id="pomo-longbreak-min" min="1" max="90" value="15" onchange="applyPomoSettings()"
-              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white font-semibold" />
-          </div>
-          <div>
-            <label class="block text-gray-400 mb-1">Ciclos / bloque</label>
-            <input type="number" id="pomo-cycles" min="1" max="12" value="2" onchange="applyPomoSettings()"
-              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white font-semibold" />
-          </div>
-          <div>
-            <label class="block text-gray-400 mb-1">Bloques totales</label>
-            <input type="number" id="pomo-blocks" min="1" max="8" value="2" onchange="applyPomoSettings()"
-              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white font-semibold" />
-          </div>
-          <div>
-            <label class="block text-gray-400 mb-1">Tokens / enfoque</label>
-            <input type="number" id="pomo-tokens" min="1" max="100" value="5" onchange="applyPomoSettings()"
-              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white font-semibold" />
-          </div>
+      <!-- Ambient Audio -->
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
+        <div>
+          <h3 class="text-sm font-bold text-white flex items-center gap-2"><span>🎧</span> Audio Ambiental</h3>
+          <p class="text-[11px] text-gray-400">Ruido blanco / lluvia generado en tu dispositivo.</p>
         </div>
-        <p class="text-[11px] text-gray-500">
-          Al completar el último módulo de enfoque del último bloque, la sesión finaliza automáticamente (sin descanso sobrante).
-        </p>
+        <div class="grid grid-cols-3 gap-2">
+          <button data-sound="none" class="sound-btn py-2 rounded-xl text-xs font-semibold border transition">Ninguno</button>
+          <button data-sound="rain" class="sound-btn py-2 rounded-xl text-xs font-semibold border transition">🌧️ Lluvia</button>
+          <button data-sound="brown" class="sound-btn py-2 rounded-xl text-xs font-semibold border transition">🌊 Ruido</button>
+        </div>
+        <div>
+          <div class="flex justify-between text-[11px] text-gray-400 mb-1">
+            <span>Volumen</span>
+            <span id="ambient-vol-label">40%</span>
+          </div>
+          <input id="ambient-volume" type="range" min="0" max="100" value="40" class="w-full accent-amber-500 cursor-pointer" />
+        </div>
       </div>
 
-      <!-- Audio Ambiental (Ruido blanco / Lluvia) y Pantalla Encendida (Wake Lock) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 space-y-3">
-          <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">🎧 Audio Ambiental</h3>
-            <p class="text-[11px] text-gray-500">Sintetizado al instante en tu navegador.</p>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <button data-sound="none" onclick="startAmbientSound('none')" class="sound-btn py-2 rounded-xl text-xs font-semibold border transition bg-emerald-500/20 border-emerald-500 text-emerald-300">Ninguno</button>
-            <button data-sound="rain" onclick="startAmbientSound('rain')" class="sound-btn py-2 rounded-xl text-xs font-semibold border transition bg-gray-800 border-gray-700 text-gray-300">🌧️ Lluvia</button>
-            <button data-sound="brown" onclick="startAmbientSound('brown')" class="sound-btn py-2 rounded-xl text-xs font-semibold border transition bg-gray-800 border-gray-700 text-gray-300">🌊 Ruido</button>
-          </div>
-          <div>
-            <div class="flex justify-between text-[11px] text-gray-400 mb-1">
-              <span>Volumen</span>
-              <span id="ambient-vol-label">40%</span>
-            </div>
-            <input id="ambient-volume" type="range" min="0" max="100" value="40" oninput="updateAmbientVolume(this.value)" class="w-full accent-emerald-500 cursor-pointer" />
-          </div>
+      <!-- Wake Lock -->
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-white flex items-center gap-2"><span>🔆</span> Pantalla Encendida</h3>
+          <p id="wakelock-status" class="text-[11px] text-gray-400">Estado: Inactivo</p>
         </div>
-
-        <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
-          <div class="flex items-center justify-between gap-3">
-            <div>
-              <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">🔆 Pantalla Encendida</h3>
-              <p class="text-[11px] text-gray-500">Evita que el teléfono se apague en sesiones largas.</p>
-            </div>
-            <button id="btn-wakelock" onclick="toggleWakeLock()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gray-800 border border-gray-700 text-gray-300 transition shrink-0">
-              OFF
-            </button>
-          </div>
-          <p id="wakelock-status" class="text-[11px] text-gray-500">Estado: Inactivo</p>
-        </div>
+        <button id="btn-wakelock" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 border border-gray-700 text-gray-300 transition shrink-0">
+          OFF
+        </button>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: CONFIGURACIÓN / ADMIN ==================== -->
-    <section id="tab-config" class="hidden space-y-4">
-      <div>
-        <h2 class="text-base font-bold">Configuración y Administración</h2>
-        <p class="text-xs text-gray-400">Historial, reglas de puntaje, FAQs y control de sesión piloto</p>
+    <!-- ==================== TAB: CONFIG ==================== -->
+    <section id="tab-config" class="tab-panel hidden space-y-4">
+      <h2 class="text-base font-bold text-white">Configuración y Admin</h2>
+
+      <!-- History -->
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Historial</h3>
+          <input id="history-date-filter" type="date" class="bg-gray-950 border border-gray-800 rounded-xl px-2.5 py-1 text-xs text-gray-200 focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div id="config-history-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
       </div>
 
-      <!-- Sub-navegación interna de Config -->
-      <div class="flex gap-2 overflow-x-auto no-scrollbar">
-        <button onclick="setConfigSubtab('history')" data-subtab="history" class="cfg-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shrink-0">Historial</button>
-        <button onclick="setConfigSubtab('faqs')" data-subtab="faqs" class="cfg-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-300 shrink-0">FAQs y Puntaje</button>
-        <button onclick="setConfigSubtab('session')" data-subtab="session" class="cfg-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-300 shrink-0">Sesión / Reset</button>
-      </div>
-
-      <!-- Subtab: Historial -->
-      <div id="cfg-history" class="space-y-3">
-        <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-bold">Registros de días pasados</h3>
-              <p class="text-[11px] text-gray-400">Revisa o elimina cualquier entrada si te equivocaste.</p>
-            </div>
-            <input type="date" id="history-date-filter" onchange="renderHistory()"
-              class="bg-gray-800 border border-gray-700 rounded-xl px-2.5 py-1.5 text-xs text-white" />
-          </div>
-          <div id="history-list" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
+      <!-- FAQs -->
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-2.5">
+        <h3 class="text-sm font-bold text-white">FAQs y Reglas de Cálculo</h3>
+        <div class="text-xs text-gray-400 space-y-2 leading-relaxed">
+          <p><strong class="text-gray-200">Escalera de pesos (enteros):</strong> 1×/sem = 7 pts · 2×/sem = 3 pts · 3–4×/sem = 2 pts · 5–6×/sem y Diario = 1 pt · Quincenal = 15 · Mensual = 30 · Trimestral = 90.</p>
+          <p><strong class="text-gray-200">Roles:</strong> <span class="text-emerald-400">Primordial</span> (sostiene el área), <span class="text-sky-400">Secundario</span> (suma apoyo extra) y <span class="text-rose-400">Freno</span> (resta puntos en la ventana móvil).</p>
+          <p><strong class="text-gray-200">Multiplicador en Frenos (tope ×3):</strong> &gt;30 días limpio = <strong>×1</strong> · 15–30 días = <strong>×1.5</strong> · 7–14 días = <strong>×2</strong> · &lt;7 días = <strong>×3</strong>.</p>
+          <p><strong class="text-gray-200">Ventana móvil de 90 días:</strong> Tu Rueda parte de tu línea base (sliders) y refleja tus últimos 90 días de acciones reales.</p>
         </div>
       </div>
 
-      <!-- Subtab: FAQs y Métodos de Cálculo -->
-      <div id="cfg-faqs" class="hidden space-y-3">
-        <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 space-y-2.5">
-          <h3 class="text-sm font-bold text-emerald-400">1. Roles de los Hábitos</h3>
-          <ul class="text-xs text-gray-300 space-y-2 leading-relaxed">
-            <li><strong class="text-emerald-300">★ Primordial (No negociable):</strong> Define tu meta (el 100% de cada área). Se recomiendan 5–6 al día (máx. 2 por área) para que tu sistema sea sostenible.</li>
-            <li><strong class="text-sky-300">✦ Secundario (Bonus / Amortiguador):</strong> Suman puntos y tokens cuando los haces, pero <strong>nunca te castigan</strong> si los omites. Sirven de colchón ante días flojos.</li>
-            <li><strong class="text-rose-300">⚠ Freno (Contrapeso):</strong> Conductas que restan a tu área cuando ocurren. Se registran con honestidad para equilibrar la balanza.</li>
-          </ul>
-        </div>
-
-        <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 space-y-2.5">
-          <h3 class="text-sm font-bold text-emerald-400">2. Pesos automáticos (1 día = 1 punto)</h3>
-          <p class="text-xs text-gray-300 leading-relaxed">El sistema asigna números enteros automáticamente según la recurrencia, formando una escalera lógica que no sobrepasa los 7 pts/semana en cuotas:</p>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div class="bg-gray-800/70 rounded-xl px-3 py-2 flex justify-between"><span>Diario</span><span class="font-bold text-emerald-400">1 pt/vez</span></div>
-            <div class="bg-gray-800/70 rounded-xl px-3 py-2 flex justify-between"><span>6× / semana</span><span class="font-bold text-emerald-400">1 pt/vez</span></div>
-            <div class="bg-gray-800/70 rounded-xl px-3 py-2 flex justify-between"><span>5× / semana</span><span class="font-bold text-emerald-400">1 pt/vez</span></div>
-            <div class="bg-gray-800/70 rounded-xl px-3 py-2 flex justify-between"><span>4× / semana</span><span class="font-bold text-emerald-400">2 pts/vez</span></div>
-            <div class="bg-gray-800/70 rounded-xl px-3 py-2 flex justify-between"><span>3× / semana</span><span class="font-bold text-emerald-400">2 pts/vez</span></div>
-            <div class="bg-gray-800/70 rounded-xl px-3 py-2 flex justify-between"><span>2× / semana</span><span class="font-bold text-emerald-400">3 pts/vez</span></div>
-            <div class="bg-gray-800/70 rounded-xl px-3 py-2 flex justify-between"><span>Semanal</span><span class="font-bold text-emerald-400">7 pts/vez</span></div>
-            <div class="bg-gray-800/70 rounded-xl px-3 py-2 flex justify-between"><span>Quincenal</span><span class="font-bold text-emerald-400">15 pts/vez</span></div>
-            <div class="bg-gray-800/70 rounded-xl px-3 py-2 flex justify-between"><span>Mensual</span><span class="font-bold text-emerald-400">30 pts/vez</span></div>
-            <div class="bg-gray-800/70 rounded-xl px-3 py-2 flex justify-between"><span>Trimestral</span><span class="font-bold text-emerald-400">90 pts/vez</span></div>
-          </div>
-        </div>
-
-        <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 space-y-2.5">
-          <h3 class="text-sm font-bold text-emerald-400">3. Ventana móvil de 90 días (3 meses)</h3>
-          <p class="text-xs text-gray-300 leading-relaxed">
-            La Rueda de la Vida no se destruye por un mal día aislado. El cálculo usa únicamente los registros de los <strong>últimos 90 días</strong> (hora local del teléfono).
-            Si un área aún no tiene hábitos Primordiales, el sistema usa como respaldo tu punto de partida y el promedio de las demás áreas configuradas.
-          </p>
-        </div>
-
-        <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 space-y-2.5">
-          <h3 class="text-sm font-bold text-emerald-400">4. Terminología Pomodoro</h3>
-          <ul class="text-xs text-gray-300 space-y-1.5 leading-relaxed">
-            <li><strong>Módulo:</strong> Unidad mínima (ej. 45 min enfoque o 15 min descanso).</li>
-            <li><strong>Ciclo:</strong> 1 módulo de enfoque + 1 módulo de descanso.</li>
-            <li><strong>Bloque:</strong> Conjunto de ciclos. Entre bloque y bloque se inserta un <strong>descanso largo</strong> automático.</li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- Subtab: Sesiones y Reset -->
-      <div id="cfg-session" class="hidden space-y-3">
-        <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 space-y-3">
-          <h3 class="text-sm font-bold">Estado de la Sesión Actual</h3>
-          <div class="grid grid-cols-3 gap-2 text-center">
-            <div class="bg-gray-800/70 rounded-xl p-2.5">
-              <div id="stat-habits" class="text-lg font-extrabold text-white">0</div>
-              <div class="text-[10px] text-gray-400">Hábitos</div>
-            </div>
-            <div class="bg-gray-800/70 rounded-xl p-2.5">
-              <div id="stat-logs" class="text-lg font-extrabold text-emerald-400">0</div>
-              <div class="text-[10px] text-gray-400">Registros</div>
-            </div>
-            <div class="bg-gray-800/70 rounded-xl p-2.5">
-              <div id="stat-tokens" class="text-lg font-extrabold text-amber-400">0</div>
-              <div class="text-[10px] text-gray-400">Tokens</div>
-            </div>
-          </div>
-          <p id="session-start-info" class="text-[11px] text-gray-400"></p>
-        </div>
-
-        <!-- Sliders de punto de partida (Restaurados) -->
-        <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 space-y-3">
-          <div>
-            <h3 class="text-sm font-bold">Punto de Partida (Base) de la Rueda</h3>
-            <p class="text-[11px] text-gray-400">Ajusta con los sliders dónde arranca cada área.</p>
-          </div>
-          <div id="base-sliders-list" class="space-y-3"></div>
-        </div>
-
-        <div class="bg-rose-950/30 border border-rose-500/30 rounded-2xl p-4 space-y-3">
-          <h3 class="text-sm font-bold text-rose-300">Reiniciar Sesión / Empezar de Cero</h3>
-          <p class="text-xs text-gray-300 leading-relaxed">
-            Ideal para terminar una prueba piloto y arrancar un nuevo ciclo limpio. Puedes elegir borrar solo el <strong>historial y tokens</strong> (conservando tus hábitos) o <strong>resetear absolutamente todo</strong>.
-          </p>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <button onclick="openResetModal('logs')"
-              class="flex-1 bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-amber-200 text-xs font-bold py-2.5 px-4 rounded-xl transition active:scale-95">
-              Reiniciar progreso (mantener hábitos)
-            </button>
-            <button onclick="openResetModal('all')"
-              class="flex-1 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold py-2.5 px-4 rounded-xl transition active:scale-95">
-              Borrar todo y empezar de cero
-            </button>
-          </div>
+      <!-- Reset Session -->
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
+        <h3 class="text-sm font-bold text-white">Sesiones / Reiniciar Piloto</h3>
+        <p class="text-xs text-gray-400">Limpia el piloto para comenzar un nuevo ciclo desde cero.</p>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button id="btn-reset-logs" class="flex-1 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold transition">
+            Reiniciar registros (mantener hábitos)
+          </button>
+          <button id="btn-reset-all" class="flex-1 py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-bold transition">
+            Resetear todo desde cero
+          </button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- NAVEGACIÓN INFERIOR -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#0b0f19]/95 backdrop-blur-md border-t border-gray-800 safe-bottom">
-    <div class="max-w-2xl mx-auto grid grid-cols-4 h-16">
-      <button onclick="switchTab('rueda')" data-tab="rueda" class="nav-btn flex flex-col items-center justify-center gap-1 text-emerald-400">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="9" />
-          <path stroke-linecap="round" d="M12 3v18M3 12h18" />
-        </svg>
-        <span class="text-[10px] font-semibold">Rueda</span>
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-gray-950/95 backdrop-blur-md border-t border-gray-800">
+    <div class="max-w-lg mx-auto grid grid-cols-4 px-2 py-1.5">
+      <button data-tab="wheel" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold transition">
+        <span class="text-base leading-none mb-1">◎</span><span>Rueda</span>
       </button>
-      <button onclick="switchTab('habitos')" data-tab="habitos" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span class="text-[10px] font-semibold">Hábitos</span>
+      <button data-tab="habits" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold transition">
+        <span class="text-base leading-none mb-1">✓</span><span>Hábitos</span>
       </button>
-      <button onclick="switchTab('pomodoro')" data-tab="pomodoro" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <circle cx="12" cy="13" r="8" />
-          <path stroke-linecap="round" d="M12 9v4l2.5 2.5M9 2h6" />
-        </svg>
-        <span class="text-[10px] font-semibold">Pomodoro</span>
+      <button data-tab="pomodoro" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold transition">
+        <span class="text-base leading-none mb-1">⏱</span><span>Pomodoro</span>
       </button>
-      <button onclick="switchTab('config')" data-tab="config" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-        <span class="text-[10px] font-semibold">Config</span>
+      <button data-tab="config" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] font-semibold transition">
+        <span class="text-base leading-none mb-1">⚙</span><span>Config</span>
       </button>
     </div>
   </nav>
 
-  <!-- MODAL: CREAR / EDITAR HÁBITO -->
-  <div id="habit-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-gray-900 border border-gray-800 rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 id="habit-modal-title" class="text-base font-bold">Nuevo Hábito</h3>
-        <button onclick="closeHabitModal()" class="text-gray-400 hover:text-white text-xl leading-none">&times;</button>
+  <!-- MODAL: HABIT CREATE/EDIT -->
+  <div id="habit-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-gray-900 border border-gray-700 rounded-2xl max-w-md w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="habit-modal-title" class="text-base font-bold text-white">Nuevo Hábito</h3>
+        <button id="btn-close-habit-modal" class="text-gray-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
-
-      <input type="hidden" id="habit-edit-id" />
-
-      <div class="space-y-3 text-sm">
+      <form id="habit-form" class="space-y-3">
+        <input id="habit-id-input" type="hidden" />
         <div>
-          <label class="block text-xs text-gray-400 mb-1">Nombre del hábito</label>
-          <input type="text" id="habit-name" placeholder="Ej. Ir al gym, Ahorrar 20%..."
-            class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+          <label class="block text-[11px] text-gray-400 mb-1">Nombre del hábito</label>
+          <input id="habit-name-input" type="text" required placeholder="Ej. Hacer cardio" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
         </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-gray-400 mb-1">Área</label>
-            <select id="habit-category" onchange="checkPrimordialWarning()"
-              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-xs">
+            <label class="block text-[11px] text-gray-400 mb-1">Área de la Rueda</label>
+            <select id="habit-category-input" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-400 mb-1">Rol</label>
+            <select id="habit-role-input" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+              <option value="primordial">Primordial</option>
+              <option value="secundario">Secundario</option>
+              <option value="freno">Freno (-)</option>
+            </select>
+          </div>
+        </div>
+        <div id="freno-note" class="hidden p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-[11px] text-rose-300">
+          Resta peso al promedio de los últimos 90 días y aplica multiplicador por recaída (<strong>×1</strong> &gt;30d · <strong>×1.5</strong> 15–30d · <strong>×2</strong> 7–14d · <strong>×3</strong> &lt;7d).
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] text-gray-400 mb-1">Frecuencia</label>
+            <select id="habit-freq-input" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+              <option value="daily">Diario (1 pt)</option>
+              <option value="6w">6×/semana (1 pt)</option>
+              <option value="5w">5×/semana (1 pt)</option>
+              <option value="4w">4×/semana (2 pts)</option>
+              <option value="3w">3×/semana (2 pts)</option>
+              <option value="2w">2×/semana (3 pts)</option>
+              <option value="weekly">Semanal (7 pts)</option>
+              <option value="biweekly">Quincenal (15 pts)</option>
+              <option value="monthly">Mensual (30 pts)</option>
+              <option value="quarterly">Trimestral (90 pts)</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs text-gray-400 mb-1">Rol</label>
-  <!-- MODAL: NUEVA TARJETA DE META DIARIA -->
-  <div id="metric-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-gray-900 border border-gray-800 rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Nueva Tarjeta de Meta Diaria</h3>
-        <button onclick="closeMetricModal()" class="text-gray-400 hover:text-white text-xl leading-none">&times;</button>
-      </div>
-      <div class="space-y-3 text-sm">
-        <div class="flex gap-2">
-          <div class="w-16">
-            <label class="block text-xs text-gray-400 mb-1">Emoji</label>
-            <input type="text" id="metric-emoji" value="💧" maxlength="4"
-              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-2 py-2.5 text-center text-white" />
+            <label class="block text-[11px] text-gray-400 mb-1">Tokens</label>
+            <input id="habit-tokens-input" type="number" min="0" max="200" value="2" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
           </div>
-          <div class="flex-1">
-            <label class="block text-xs text-gray-400 mb-1">Nombre</label>
-            <input type="text" id="metric-name" placeholder="Ej. Vasos de agua, Pasos..."
-              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-habit-modal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gray-800 text-gray-300">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GOAL CARD CREATE/EDIT -->
+  <div id="card-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-gray-900 border border-gray-700 rounded-2xl max-w-md w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="card-modal-title" class="text-base font-bold text-white">Nueva Tarjeta de Meta</h3>
+        <button id="btn-close-card-modal" class="text-gray-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form id="card-form" class="space-y-3">
+        <input id="card-id-input" type="hidden" />
+        <div class="grid grid-cols-4 gap-2">
+          <div class="col-span-1">
+            <label class="block text-[11px] text-gray-400 mb-1">Emoji</label>
+            <input id="card-emoji-input" type="text" maxlength="4" value="🎯" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-center text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="col-span-3">
+            <label class="block text-[11px] text-gray-400 mb-1">Nombre</label>
+            <input id="card-title-input" type="text" required placeholder="Ej. Vasos de agua" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-gray-400 mb-1">Meta diaria</label>
-            <input type="number" id="metric-goal" step="any" min="0.1" value="8"
-              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-xs font-semibold" />
+            <label class="block text-[11px] text-gray-400 mb-1">Área que nutre</label>
+            <select id="card-category-input" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
           </div>
           <div>
-            <label class="block text-xs text-gray-400 mb-1">Unidad de medida</label>
-            <select id="metric-unit-preset" onchange="onMetricUnitPresetChange()"
-              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-xs">
-              <option value="h">Tiempo: horas (h)</option>
-              <option value="min">Tiempo: minutos (min)</option>
-              <option value="km">Distancia: kilómetros (km)</option>
-              <option value="m">Distancia: metros (m)</option>
-              <option value="pasos">Número: pasos</option>
-              <option value="vasos" selected>Número: vasos</option>
-              <option value="págs">Número: páginas</option>
+            <label class="block text-[11px] text-gray-400 mb-1">Tipo de meta</label>
+            <select id="card-dir-input" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+              <option value="min">≥ Mínimo (ej. agua, pasos)</option>
+              <option value="max">≤ Máximo (ej. pantalla)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] text-gray-400 mb-1">Meta diaria</label>
+            <input id="card-goal-input" type="number" step="any" min="0.1" value="8" required class="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-400 mb-1">Unidad de medida</label>
+            <select id="card-unit-select" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+              <option value="h">Horas (h)</option>
+              <option value="min">Minutos (min)</option>
+              <option value="km">Kilómetros (km)</option>
+              <option value="m">Metros (m)</option>
+              <option value="pasos">Pasos</option>
+              <option value="vasos">Vasos</option>
+              <option value="págs">Páginas</option>
               <option value="custom">Personalizada...</option>
             </select>
-            <input type="text" id="metric-unit" placeholder="Escribe la unidad" value="vasos"
-              class="hidden w-full mt-2 bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white text-xs" />
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-2.5">
+        <div id="card-custom-unit-wrap" class="hidden">
+          <label class="block text-[11px] text-gray-400 mb-1">Unidad personalizada</label>
+          <input id="card-custom-unit-input" type="text" placeholder="Ej. reps, kcal, $" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-gray-400 mb-1">Tipo</label>
-            <select id="metric-mode" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-2.5 py-2.5 text-white text-xs">
-              <option value="min">≥ Mín.</option>
-              <option value="max">≤ Máx.</option>
-            </select>
+            <label class="block text-[11px] text-gray-400 mb-1">Puntos que entrega</label>
+            <input id="card-points-input" type="number" min="1" max="50" value="5" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
-            <label class="block text-xs text-gray-400 mb-1">Puntos</label>
-            <input type="number" id="metric-points" min="1" max="100" value="5" oninput="syncMetricTokensFromPoints(this.value)"
-              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-2.5 py-2.5 text-white text-xs font-semibold" />
-          </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Tokens</label>
-            <input type="number" id="metric-tokens" min="0" max="100" value="5"
-              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-2.5 py-2.5 text-amber-300 text-xs font-semibold" />
+            <label class="block text-[11px] text-gray-400 mb-1">Tokens que entrega</label>
+            <input id="card-tokens-input" type="number" min="0" max="100" value="5" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-emerald-400 focus:outline-none focus:border-emerald-500" />
           </div>
         </div>
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">Área de la Rueda</label>
-          <select id="metric-category" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-xs"></select>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-card-modal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gray-800 text-gray-300">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Guardar</button>
         </div>
-      </div>
-      <div class="flex gap-2 pt-2">
-        <button onclick="closeMetricModal()" class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-200 font-bold py-2.5 rounded-xl text-sm">Cancelar</button>
-        <button onclick="saveNewMetric()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-sm active:scale-95 transition">Crear Tarjeta</button>
-      </div>
+      </form>
     </div>
   </div>
-
-  <!-- MODAL: CONFIRMACIÓN DE RESETEO -->
-  <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-gray-900 border border-gray-800 rounded-3xl w-full max-w-sm p-5 space-y-4">
-      <h3 id="reset-modal-title" class="text-base font-bold text-rose-300">Confirmar reinicio</h3>
-      <p id="reset-modal-desc" class="text-xs text-gray-300 leading-relaxed"></p>
-      <div class="flex gap-2">
-        <button onclick="closeResetModal()" class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-bold py-2.5 rounded-xl">Cancelar</button>
-        <button onclick="executeReset()" class="flex-1 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold py-2.5 rounded-xl">Sí, reiniciar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- TOAST -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-gray-800 border border-emerald-500/40 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl"></div>
 
   <script>
-    // ================= CONFIGURACIÓN Y CONSTANTES =================
     const STORAGE_KEY = 'rueda_vida_state_v1';
-    const LEGACY_STORAGE_KEYS = ['rueda_vida_os_v2', 'rueda_vida_os_v1'];
-    const POMO_KEY = 'rueda_vida_pomo_v1';
 
-    const CATEGORIES = [
+    const AREAS = [
       { id: 'salud', name: 'Salud', color: '#10b981' },
-      { id: 'finanzas', name: 'Finanzas', color: '#f59e0b' },
-      { id: 'carrera', name: 'Carrera', color: '#3b82f6' },
-      { id: 'relaciones', name: 'Relaciones', color: '#ec4899' },
+      { id: 'enfoque', name: 'Enfoque', color: '#f59e0b' },
+      { id: 'finanzas', name: 'Finanzas', color: '#3b82f6' },
       { id: 'crecimiento', name: 'Crecimiento', color: '#8b5cf6' },
-      { id: 'entorno', name: 'Entorno', color: '#06b6d4' }
+      { id: 'relaciones', name: 'Relaciones', color: '#ec4899' },
+      { id: 'entorno', name: 'Entorno', color: '#14b8a6' }
     ];
 
-    // Escalera de pesos enteros (1 día = 1 punto, sin pasar de 7 pts/sem en cuotas)
-    const FREQUENCY_META = {
-      diario:      { label: 'Diario',         weight: 1 },
-      '2x_semana': { label: '2× / semana',    weight: 3 },
-      '3x_semana': { label: '3× / semana',    weight: 2 },
-      '4x_semana': { label: '4× / semana',    weight: 2 },
-      '5x_semana': { label: '5× / semana',    weight: 1 },
-      '6x_semana': { label: '6× / semana',    weight: 1 },
-      semanal:     { label: 'Semanal',        weight: 7 },
-      quincenal:   { label: 'Quincenal',      weight: 15 },
-      mensual:     { label: 'Mensual',        weight: 30 },
-      trimestral:  { label: 'Trimestral',     weight: 90 }
+    const FREQ_WEIGHTS = {
+      daily: 1, '6w': 1, '5w': 1, '4w': 2, '3w': 2, '2w': 3,
+      weekly: 7, biweekly: 15, monthly: 30, quarterly: 90
     };
 
-    // Fecha local exacta del teléfono (YYYY-MM-DD)
-    function getTodayKey(dateObj = new Date()) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const d = String(dateObj.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+    const FREQ_LABELS = {
+      daily: 'Diario', '6w': '6×/sem', '5w': '5×/sem', '4w': '4×/sem',
+      '3w': '3×/sem', '2w': '2×/sem', weekly: 'Semanal',
+      biweekly: 'Quincenal', monthly: 'Mensual', quarterly: 'Trimestral'
+    };
+
+    function getTodayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getTimeStr() {
+      return new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
     }
 
     function getDefaultState() {
       return {
-        sessionStart: getTodayKey(),
-        tokens: 0,
-        baseScores: {
-          salud: 50, finanzas: 50, carrera: 50,
-          relaciones: 50, crecimiento: 50, entorno: 50
-        },
+        tokens: 10,
+        baseScores: { salud: 50, enfoque: 50, finanzas: 50, crecimiento: 50, relaciones: 50, entorno: 50 },
         habits: [
-          { id: 'h1', name: 'Entrenar (Gym)', category: 'salud', role: 'primordial', frequency: '3x_semana', tokens: 8, weight: 2 },
-          { id: 'h2', name: 'Comer bien', category: 'salud', role: 'primordial', frequency: 'diario', tokens: 4, weight: 1 },
-          { id: 'h3', name: 'Tomar creatina', category: 'salud', role: 'secundario', frequency: 'diario', tokens: 2, weight: 1 },
-          { id: 'h4', name: 'Ahorrar 20% del mes', category: 'finanzas', role: 'primordial', frequency: 'mensual', tokens: 40, weight: 30 },
-          { id: 'h5', name: 'Limpieza profunda', category: 'entorno', role: 'primordial', frequency: 'semanal', tokens: 12, weight: 7 },
-          { id: 'h6', name: 'Comida chatarra', category: 'salud', role: 'freno', frequency: 'diario', tokens: 5, weight: 2 }
+          { id: 'h1', name: 'Comí bien hoy', category: 'salud', role: 'primordial', freq: 'daily', tokens: 2 },
+          { id: 'h2', name: 'Ejercicio / Cardio', category: 'salud', role: 'primordial', freq: '3w', tokens: 4 },
+          { id: 'h3', name: 'Bloque de enfoque profundo', category: 'enfoque', role: 'primordial', freq: 'daily', tokens: 3 },
+          { id: 'h4', name: 'Registrar gastos', category: 'finanzas', role: 'secundario', freq: 'daily', tokens: 2 },
+          { id: 'h5', name: 'Comida chatarra', category: 'salud', role: 'freno', freq: 'weekly', tokens: 0 }
         ],
-        logs: []
+        goalCards: [
+          { id: 'c1', emoji: '📱', title: 'Tiempo en pantalla', category: 'enfoque', dir: 'max', goal: 6, unit: 'h', points: 5, tokens: 5, todayVal: '', validatedDate: null },
+          { id: 'c2', emoji: '💧', title: 'Vasos de agua', category: 'salud', dir: 'min', goal: 8, unit: 'vasos', points: 5, tokens: 5, todayVal: '', validatedDate: null }
+        ],
+        logs: [],
+        pomoPending: { cycles: 0, totalMins: 0, tokens: 0, category: 'enfoque' }
       };
     }
 
-    let state = loadState();
-    let currentHabitFilter = 'all';
-    let pendingResetMode = null;
+    function mapLegacyCategory(cat) {
+      const s = String(cat || '').toLowerCase();
+      if (s.includes('salud')) return 'salud';
+      if (s.includes('prod') || s.includes('enfoq')) return 'enfoque';
+      if (s.includes('finan')) return 'finanzas';
+      if (s.includes('crec')) return 'crecimiento';
+      if (s.includes('relac')) return 'relaciones';
+      if (s.includes('entorn') || s.includes('hogar')) return 'entorno';
+      return 'salud';
+    }
 
     function loadState() {
       try {
-        let legacyRaw = null;
-        for (const k of LEGACY_STORAGE_KEYS) {
-          const v = localStorage.getItem(k);
-          if (v) { legacyRaw = v; break; }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...getDefaultState(),
+            ...parsed,
+            baseScores: { ...getDefaultState().baseScores, ...(parsed.baseScores || {}) },
+            pomoPending: { ...getDefaultState().pomoPending, ...(parsed.pomoPending || {}) }
+          };
         }
-        let raw = localStorage.getItem(STORAGE_KEY);
-        // Si la clave nueva no tiene registros aún, migrar automáticamente desde v2/v1
-        if (!raw) {
-          if (legacyRaw) {
-            const legacy = JSON.parse(legacyRaw);
-            const migratedLogs = (legacy.logs || []).map(l => ({
-              ...l,
-              label: l.label || l.text || 'Registro',
-              tokenDelta: l.tokenDelta !== undefined ? l.tokenDelta : (l.tokensDelta || 0),
-              impactDelta: l.impactDelta !== undefined ? l.impactDelta : 0
-            }));
-            const migrated = {
-              ...getDefaultState(),
-              ...legacy,
-              baseScores: legacy.scores ? {
-                salud: legacy.scores['Salud y Nutrición'] ?? 50,
-                finanzas: legacy.scores['Finanzas'] ?? 50,
-                carrera: legacy.scores['Productividad y Enfoque'] ?? 50,
-                relaciones: legacy.scores['Relaciones'] ?? 50,
-                crecimiento: legacy.scores['Crecimiento'] ?? 50,
-                entorno: legacy.scores['Entorno / Hogar'] ?? 50
-              } : getDefaultState().baseScores,
-              screenTime: legacy.screenTime || { goalHours: 12, todayHours: 0, validatedDate: null },
-              logs: migratedLogs,
-              habits: (legacy.habits && legacy.habits.length) ? legacy.habits : getDefaultState().habits
-            };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-            return migrated;
-          }
-          return getDefaultState();
-        }
-        const parsed = JSON.parse(raw);
-        if (!parsed.habits) parsed.habits = [];
-        if (!parsed.logs) parsed.logs = [];
-        if (!parsed.baseScores) parsed.baseScores = getDefaultState().baseScores;
-        // Sincronizar puntajes previos desde v2/v1 si los actuales siguen en 50 por defecto
+        // Migrate from rueda_vida_os_v2 or rueda_vida_os_v1
+        const legacyRaw = localStorage.getItem('rueda_vida_os_v2') || localStorage.getItem('rueda_vida_os_v1');
         if (legacyRaw) {
-          try {
-            const legacy = JSON.parse(legacyRaw);
-            const isDefaultBase = Object.values(parsed.baseScores).every(v => v === 50);
-            if (isDefaultBase && legacy.scores) {
-              parsed.baseScores = {
-                salud: legacy.scores['Salud y Nutrición'] ?? 50,
-                finanzas: legacy.scores['Finanzas'] ?? 50,
-                carrera: legacy.scores['Productividad y Enfoque'] ?? 50,
-                relaciones: legacy.scores['Relaciones'] ?? 50,
-                crecimiento: legacy.scores['Crecimiento'] ?? 50,
-                entorno: legacy.scores['Entorno / Hogar'] ?? 50
-              };
-            }
-          } catch {}
+          const old = JSON.parse(legacyRaw);
+          const def = getDefaultState();
+          if (old.scores) {
+            Object.entries(old.scores).forEach(([k, v]) => {
+              def.baseScores[mapLegacyCategory(k)] = Number(v) || 50;
+            });
+          }
+          if (typeof old.tokens === 'number') def.tokens = old.tokens;
+          if (Array.isArray(old.logs)) {
+            def.logs = old.logs.map(l => ({
+              id: l.id || 'l_' + Math.random(),
+              date: l.date || getTodayKey(),
+              time: l.time || '',
+              label: l.label || l.text || 'Registro',
+              category: mapLegacyCategory(l.category),
+              role: l.role || (l.type === 'negative' ? 'freno' : 'primordial'),
+              impactDelta: Number(l.impactDelta || 0),
+              tokenDelta: Number(l.tokenDelta ?? l.tokensDelta ?? 0)
+            }));
+          }
+          return def;
         }
-        if (!parsed.screenTime) parsed.screenTime = { goalHours: 12, todayHours: 0, validatedDate: null };
-        if (!parsed.dailyMetrics || !parsed.dailyMetrics.length) {
-          parsed.dailyMetrics = [
-            {
-              id: 'm_screen',
-              name: 'Tiempo en Pantalla',
-              emoji: '📱',
-              unit: 'h',
-              goal: parsed.screenTime.goalHours || 12,
-              todayValue: parsed.screenTime.todayHours || 0,
-              mode: 'max',
-              tokens: 10,
-              category: 'carrera',
-              validatedDate: parsed.screenTime.validatedDate || null
-            }
-          ];
-        }
-        if (!parsed.sessionStart) parsed.sessionStart = getTodayKey();
-        return parsed;
       } catch (e) {
-        return getDefaultState();
+        console.error('Error cargando estado:', e);
       }
-    }
-
-    // Convierte los vértices de la Rueda en un camino cerrado suave (curva Bézier cuadrática)
-    function buildSmoothClosedPath(pts) {
-      if (!pts.length) return '';
-      const n = pts.length;
-      const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-      const firstMid = mid(pts[n - 1], pts[0]);
-      let d = `M ${firstMid.x.toFixed(1)},${firstMid.y.toFixed(1)}`;
-      for (let i = 0; i < n; i++) {
-        const curr = pts[i];
-        const next = pts[(i + 1) % n];
-        const m = mid(curr, next);
-        d += ` Q ${curr.x.toFixed(1)},${curr.y.toFixed(1)} ${m.x.toFixed(1)},${m.y.toFixed(1)}`;
-      }
-      return d + ' Z';
-    }
-
-    function updateBaseScoreInline(catId, val) {
-      const num = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
-      state.baseScores[catId] = num;
-      const lbl = document.getElementById(`card-base-val-${catId}`);
-      if (lbl) lbl.textContent = `${num}%`;
-      const cfgLbl = document.getElementById(`base-val-${catId}`);
-      if (cfgLbl) cfgLbl.textContent = `${num}%`;
-      saveState();
-      const scores = CATEGORIES.map(c => ({ ...c, score: calcAreaScore(c.id) }));
-      const avg = Math.round(scores.reduce((s, c) => s + c.score, 0) / scores.length);
-      document.getElementById('avg-score-badge').textContent = `${avg}%`;
-      const svg = document.getElementById('wheel-svg');
-      const cx = 160, cy = 160, maxR = 110, n = scores.length;
-      let html = '';
-      [25, 50, 75, 100].forEach(pct => {
-        html += `<circle cx="${cx}" cy="${cy}" r="${(pct / 100) * maxR}" fill="none" stroke="#1f2937" stroke-width="1" />`;
-      });
-      const pts = [];
-      scores.forEach((c, i) => {
-        const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
-        html += `<line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(angle) * maxR}" y2="${cy + Math.sin(angle) * maxR}" stroke="#1f2937" stroke-width="1" />`;
-        html += `<text x="${cx + Math.cos(angle) * (maxR + 28)}" y="${cy + Math.sin(angle) * (maxR + 24)}" fill="#d1d5db" font-size="11" font-weight="600" text-anchor="middle" dominant-baseline="middle">${c.name}</text>`;
-        const vr = (c.score / 100) * maxR;
-        pts.push({ x: cx + Math.cos(angle) * vr, y: cy + Math.sin(angle) * vr });
-      });
-      html += `<path d="${buildSmoothClosedPath(pts)}" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round" />`;
-      scores.forEach((c, i) => {
-        const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
-        const vr = (c.score / 100) * maxR;
-        html += `<circle cx="${cx + Math.cos(angle) * vr}" cy="${cy + Math.sin(angle) * vr}" r="4.5" fill="${c.color}" stroke="#0b0f19" stroke-width="1.5" />`;
-      });
-      svg.innerHTML = html;
+      return getDefaultState();
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
+    let state = loadState();
+    let habitFilter = 'all';
+
+    // ==================== HELPERS ====================
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+        info: 'bg-amber-950/95 border-amber-500/50 text-amber-200'
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-xl backdrop-blur-md transition-all duration-300 ${styles[type] || styles.info}`;
       el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
     }
 
-    // ================= PANTALLA COMPLETA =================
-    function toggleFullscreen() {
+    let confirmCb = null;
+    function showConfirm(title, message, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      confirmCb = onOk;
+    }
+    document.getElementById('confirm-cancel-btn').onclick = () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCb = null;
+    };
+    document.getElementById('confirm-ok-btn').onclick = () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      if (confirmCb) confirmCb();
+      confirmCb = null;
+    };
+
+    function getDaysSinceLastLog(habitId) {
+      const last = state.logs.find(l => l.habitId === habitId);
+      if (!last || !last.date) return null;
+      const diffMs = new Date(getTodayKey()) - new Date(last.date);
+      return Math.max(0, Math.floor(diffMs / 86400000));
+    }
+
+    function getFrenoMultiplier(daysSince) {
+      if (daysSince === null || daysSince > 30) return 1;
+      if (daysSince >= 15) return 1.5;
+      if (daysSince >= 7) return 2;
+      return 3;
+    }
+
+    function calcAreaScore(areaId) {
+      const base = state.baseScores[areaId] ?? 50;
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - 90);
+      const cutoffKey = cutoff.toISOString().slice(0, 10);
+      const delta = state.logs
+        .filter(l => l.category === areaId && l.date >= cutoffKey)
+        .reduce((acc, l) => acc + (Number(l.impactDelta) || 0), 0);
+      return Math.max(0, Math.min(100, Math.round(base + delta)));
+    }
+
+    function buildSmoothClosedPath(pts) {
+      if (pts.length < 3) return '';
+      const n = pts.length;
+      let d = '';
+      for (let i = 0; i < n; i++) {
+        const p0 = pts[(i - 1 + n) % n];
+        const p1 = pts[i];
+        const p2 = pts[(i + 1) % n];
+        const p3 = pts[(i + 2) % n];
+        if (i === 0) d += `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} `;
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = p1.y + (p2.y - p0.y) / 6;
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = p2.y - (p3.y - p1.y) / 6;
+        d += `C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)} `;
+      }
+      return d + 'Z';
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('text-emerald-400', active);
+        b.classList.toggle('bg-emerald-500/10', active);
+        b.classList.toggle('text-gray-500', !active);
+      });
+    }
+    document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+    // Fullscreen
+    document.getElementById('btn-fullscreen').onclick = () => {
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen?.().catch(() => {});
       } else {
         document.exitFullscreen?.().catch(() => {});
       }
-    }
+    };
 
-    document.addEventListener('fullscreenchange', () => {
-      const isFs = !!document.fullscreenElement;
-      document.getElementById('fs-icon-enter').classList.toggle('hidden', isFs);
-      document.getElementById('fs-icon-exit').classList.toggle('hidden', !isFs);
-    });
-
-    // ================= CÁLCULO DE PUNTAJE (VENTANA 90 DÍAS) =================
-    function calcAreaScore(catId) {
-      const now = new Date();
-      const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 90);
-      const cutoffKey = getTodayKey(cutoff);
-
-      const relevant = state.logs.filter(l => l.category === catId && l.date >= cutoffKey);
-      const base = state.baseScores[catId] ?? 50;
-      if (relevant.length === 0) return base;
-
-      let netImpact = 0;
-      relevant.forEach(l => {
-        netImpact += (l.impactDelta || 0);
-      });
-
-      // Amortiguación con raíz cuadrada para que un día aislado no destruya meses de progreso
-      const damped = netImpact / Math.sqrt(relevant.length);
-      return Math.max(0, Math.min(100, Math.round(base + damped * 4)));
-    }
-
-    // ================= NAVEGACIÓN =================
-    function switchTab(tab) {
-      ['rueda', 'habitos', 'pomodoro', 'config'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
-      });
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.classList.toggle('text-emerald-400', active);
-        btn.classList.toggle('text-gray-400', !active);
-      });
-      if (tab === 'rueda') renderWheel();
-      if (tab === 'habitos') renderHabits();
-      if (tab === 'config') renderConfigStatsAndHistory();
-    }
-
-    // ================= RENDER RUEDA DE LA VIDA =================
-    function renderWheel() {
-      const scores = CATEGORIES.map(c => ({ ...c, score: calcAreaScore(c.id) }));
-      const avg = Math.round(scores.reduce((s, c) => s + c.score, 0) / scores.length);
-      document.getElementById('avg-score-badge').textContent = `${avg}%`;
-      document.getElementById('token-count').textContent = state.tokens;
-
-      // SVG Radar
-      const svg = document.getElementById('wheel-svg');
-      const cx = 160, cy = 160, maxR = 110;
-      const n = scores.length;
-      let html = '';
-
-      // Anillos guía
-      [25, 50, 75, 100].forEach(pct => {
-        const r = (pct / 100) * maxR;
-        html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1f2937" stroke-width="1" />`;
-      });
-
-      // Ejes y etiquetas
-      const pts = [];
-      scores.forEach((c, i) => {
-        const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
-        const xEnd = cx + Math.cos(angle) * maxR;
-        const yEnd = cy + Math.sin(angle) * maxR;
-        html += `<line x1="${cx}" y1="${cy}" x2="${xEnd}" y2="${yEnd}" stroke="#1f2937" stroke-width="1" />`;
-
-        const lx = cx + Math.cos(angle) * (maxR + 28);
-        const ly = cy + Math.sin(angle) * (maxR + 24);
-        html += `<text x="${lx}" y="${ly}" fill="#d1d5db" font-size="11" font-weight="600" text-anchor="middle" dominant-baseline="middle">${c.name}</text>`;
-
-        const vr = (c.score / 100) * maxR;
-        pts.push({ x: cx + Math.cos(angle) * vr, y: cy + Math.sin(angle) * vr });
-      });
-
-      html += `<path d="${buildSmoothClosedPath(pts)}" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round" />`;
-      scores.forEach((c, i) => {
-        const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
-        const vr = (c.score / 100) * maxR;
-        html += `<circle cx="${cx + Math.cos(angle) * vr}" cy="${cy + Math.sin(angle) * vr}" r="4.5" fill="${c.color}" stroke="#0b0f19" stroke-width="1.5" />`;
-      });
-      svg.innerHTML = html;
-
-      // Tarjetas de áreas dentro del desplegable único
-      const list = document.getElementById('areas-list');
-      list.innerHTML = scores.map(c => {
-        const hasPrimordial = state.habits.some(h => h.category === c.id && h.role === 'primordial');
-        const baseVal = state.baseScores[c.id] ?? 50;
-        return `
-          <div class="bg-gray-800/60 border border-gray-700/60 rounded-xl p-3 space-y-1.5">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full" style="background:${c.color}"></span>
-                <span class="text-xs font-bold">${c.name}</span>
-              </div>
-              <span id="card-base-val-${c.id}" class="text-xs font-extrabold text-white tabular-nums">${baseVal}%</span>
-            </div>
-            <input type="range" min="0" max="100" value="${baseVal}"
-              oninput="updateBaseScoreInline('${c.id}', this.value)"
-              class="w-full accent-emerald-500 cursor-pointer" />
-            ${!hasPrimordial ? `<p class="text-[10px] text-amber-300/80">Sin primordial: agrega 1 para medir con precisión.</p>` : ''}
-          </div>
-        `;
-      }).join('');
-
-      renderMetricsList();
-      renderTodayActivityByArea();
-    }
-
-    // ================= ACTIVIDAD DE HOY AGRUPADA POR ÁREA =================
-    function renderTodayActivityByArea() {
-      const container = document.getElementById('today-activity-by-area');
-      const badge = document.getElementById('today-summary-badge');
-      if (!container) return;
-
-      const today = getTodayKey();
-      const todayLogs = state.logs.filter(l => l.date === today);
-      const totalPts = todayLogs.reduce((sum, l) => sum + (l.impactDelta || 0), 0);
-      if (badge) {
-        badge.textContent = `${totalPts >= 0 ? '+' : ''}${totalPts} pts hoy`;
-        badge.className = `text-[11px] font-bold px-2.5 py-1 rounded-full ${totalPts > 0 ? 'bg-emerald-500/20 text-emerald-300' : totalPts < 0 ? 'bg-rose-500/20 text-rose-300' : 'bg-gray-800 text-gray-300'}`;
-      }
-
-      if (todayLogs.length === 0) {
-        container.innerHTML = `<p class="text-xs text-gray-500 text-center py-4">Aún no hay registros hoy. Marca un hábito o valida una tarjeta.</p>`;
-        return;
-      }
-
-      const grouped = {};
-      todayLogs.forEach(l => {
-        const key = l.category || 'salud';
-        if (!grouped[key]) grouped[key] = [];
-        grouped[key].push(l);
-      });
-
-      container.innerHTML = Object.entries(grouped).map(([catId, items]) => {
-        const cat = CATEGORIES.find(c => c.id === catId) || { name: catId, color: '#9ca3af' };
-        const areaPts = items.reduce((s, x) => s + (x.impactDelta || 0), 0);
-        const rows = items.map(l => {
-          const isNeg = (l.impactDelta || 0) < 0 || l.role === 'freno';
-          const ptSign = (l.impactDelta || 0) >= 0 ? '+' : '';
-          const tkSign = (l.tokenDelta || 0) >= 0 ? '+' : '';
-          return `
-            <div class="flex items-center justify-between gap-2 text-xs py-1.5 border-t border-gray-800/80">
-              <div class="min-w-0">
-                <span class="font-medium ${isNeg ? 'text-rose-200' : 'text-gray-100'} truncate block">${l.label}</span>
-                <span class="text-[10px] text-gray-500">${l.time || ''}</span>
-              </div>
-              <div class="flex items-center gap-2 shrink-0 text-[11px] font-bold tabular-nums">
-                <span class="${isNeg ? 'text-rose-400' : 'text-emerald-400'}">${ptSign}${l.impactDelta || 0} pts</span>
-                <span class="${(l.tokenDelta || 0) < 0 ? 'text-rose-300' : 'text-amber-300'}">${tkSign}${l.tokenDelta || 0} 🪙</span>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        return `
-          <div class="bg-gray-800/50 border border-gray-700/60 rounded-xl p-3 space-y-1">
-            <div class="flex items-center justify-between mb-1">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full" style="background:${cat.color}"></span>
-                <span class="text-xs font-bold text-white">${cat.name}</span>
-              </div>
-              <span class="text-[11px] font-bold ${areaPts >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${areaPts >= 0 ? '+' : ''}${areaPts} pts</span>
-            </div>
-            ${rows}
-          </div>
-        `;
-      }).join('');
-    }
-
-    // ================= TARJETAS DE METAS DIARIAS PERSONALIZABLES =================
-    function renderMetricsList() {
-      const container = document.getElementById('metrics-list');
-      if (!container) return;
-      const metrics = state.dailyMetrics || [];
-      if (metrics.length === 0) {
-        container.innerHTML = `<div class="bg-gray-900/60 border border-gray-800 rounded-2xl p-5 text-center text-xs text-gray-400">No tienes tarjetas de metas diarias. Toca <strong>+ Tarjeta</strong> para agregar una.</div>`;
-        return;
-      }
-      const today = getTodayKey();
-      container.innerHTML = metrics.map(m => {
-        const val = m.todayValue || 0;
-        const goal = m.goal || 1;
-        const pct = Math.min(100, Math.round((val / goal) * 100));
-        const ok = m.mode === 'max' ? val <= goal : val >= goal;
-        const validated = m.validatedDate === today;
-        const cat = CATEGORIES.find(c => c.id === m.category) || CATEGORIES[0];
-        const pts = m.points ?? m.tokens ?? 5;
-        const tks = m.tokens ?? pts;
-        const badge = validated
-          ? (ok
-              ? `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">¡Cumplida!</span>`
-              : `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300">${m.mode === 'max' ? 'Excedida' : 'Pendiente'}</span>`)
-          : `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-gray-800 text-gray-400">Pendiente</span>`;
-
-        return `
-          <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 shadow-xl space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="text-base">${m.emoji || '🎯'}</span>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <h4 class="text-sm font-bold text-white truncate">${m.name}</h4>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border border-gray-700" style="color:${cat.color}">${cat.name}</span>
-                  </div>
-                  <p class="text-[10px] text-gray-400">${m.mode === 'max' ? 'Máximo' : 'Mínimo'} diario · +${pts} pts · +${tks} 🪙</p>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${badge}
-                <button onclick="deleteMetric('${m.id}')" title="Eliminar tarjeta" class="text-gray-500 hover:text-rose-400 px-1 text-xs">🗑</button>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-3 text-xs">
-              <div>
-                <label class="block text-gray-400 mb-1">Meta (${m.unit})</label>
-                <input type="number" step="any" min="0.1" value="${goal}" onchange="updateMetricGoal('${m.id}', this.value)"
-                  class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white font-semibold" />
-              </div>
-              <div>
-                <label class="block text-gray-400 mb-1">Hoy (${m.unit})</label>
-                <input type="number" step="any" min="0" value="${val > 0 ? val : ''}" placeholder="0" id="metric-input-${m.id}"
-                  class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white font-semibold" />
-              </div>
-            </div>
-            <div>
-              <div class="flex justify-between text-[11px] mb-1">
-                <span class="text-gray-400">Progreso</span>
-                <span class="font-bold text-gray-200 tabular-nums">${val}${m.unit} / ${goal}${m.unit}</span>
-              </div>
-              <div class="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden">
-                <div class="h-full rounded-full transition-all duration-300 ${ok ? 'bg-emerald-500' : 'bg-amber-500'}" style="width:${pct}%"></div>
-              </div>
-            </div>
-            <div class="flex justify-end">
-              <button onclick="validateMetric('${m.id}')"
-                class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-xl active:scale-95 transition">
-                Validar (+${pts} pts · +${tks} 🪙)
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function onMetricUnitPresetChange() {
-      const sel = document.getElementById('metric-unit-preset').value;
-      const customInput = document.getElementById('metric-unit');
-      if (sel === 'custom') {
-        customInput.classList.remove('hidden');
-        customInput.value = '';
-        customInput.focus();
-      } else {
-        customInput.classList.add('hidden');
-        customInput.value = sel;
-      }
-    }
-
-    function syncMetricTokensFromPoints(val) {
-      document.getElementById('metric-tokens').value = Math.max(0, parseInt(val, 10) || 0);
-    }
-
-    function openMetricModal() {
-      const catSel = document.getElementById('metric-category');
-      catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-      document.getElementById('metric-name').value = '';
-      document.getElementById('metric-emoji').value = '💧';
-      document.getElementById('metric-goal').value = 8;
-      document.getElementById('metric-unit-preset').value = 'vasos';
-      document.getElementById('metric-unit').value = 'vasos';
-      document.getElementById('metric-unit').classList.add('hidden');
-      document.getElementById('metric-mode').value = 'min';
-      document.getElementById('metric-points').value = 5;
-      document.getElementById('metric-tokens').value = 5;
-      document.getElementById('metric-modal').classList.remove('hidden');
-    }
-
-    function closeMetricModal() {
-      document.getElementById('metric-modal').classList.add('hidden');
-    }
-
-    function saveNewMetric() {
-      const name = document.getElementById('metric-name').value.trim();
-      if (!name) { showToast('Escribe un nombre para la tarjeta'); return; }
-      const preset = document.getElementById('metric-unit-preset').value;
-      const unit = (preset === 'custom' ? document.getElementById('metric-unit').value.trim() : preset) || '';
-      const points = Math.max(1, parseInt(document.getElementById('metric-points').value, 10) || 5);
-      const tokens = Math.max(0, parseInt(document.getElementById('metric-tokens').value, 10) || 0);
-      const metric = {
-        id: 'm_' + Date.now(),
-        name,
-        emoji: document.getElementById('metric-emoji').value.trim() || '🎯',
-        unit,
-        goal: Math.max(0.1, parseFloat(document.getElementById('metric-goal').value) || 1),
-        todayValue: 0,
-        mode: document.getElementById('metric-mode').value,
-        points,
-        tokens,
-        category: document.getElementById('metric-category').value,
-        validatedDate: null
-      };
-      if (!state.dailyMetrics) state.dailyMetrics = [];
-      state.dailyMetrics.push(metric);
-      saveState();
-      closeMetricModal();
-      renderMetricsList();
-      showToast('Tarjeta agregada');
-    }
-
-    function updateMetricGoal(id, val) {
-      const m = (state.dailyMetrics || []).find(x => x.id === id);
-      if (!m) return;
-      m.goal = Math.max(0.1, parseFloat(val) || 1);
-      saveState();
-      renderMetricsList();
-    }
-
-    function deleteMetric(id) {
-      state.dailyMetrics = (state.dailyMetrics || []).filter(x => x.id !== id);
-      saveState();
-      renderMetricsList();
-      showToast('Tarjeta eliminada');
-    }
-
-    function validateMetric(id) {
-      const m = (state.dailyMetrics || []).find(x => x.id === id);
-      if (!m) return;
-      const input = document.getElementById(`metric-input-${id}`);
-      const val = parseFloat(input.value);
-      if (isNaN(val) || val < 0) { showToast('Ingresa el valor de hoy'); return; }
-      m.todayValue = val;
-      m.validatedDate = getTodayKey();
-      const ok = m.mode === 'max' ? val <= m.goal : val >= m.goal;
-      const pts = m.points ?? m.tokens ?? 5;
-      const tks = m.tokens ?? pts;
-      if (ok) {
-        state.tokens += tks;
-        state.logs.unshift({
-          id: 'met_' + Date.now(),
-          date: getTodayKey(),
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          habitId: null,
-          label: `${m.emoji} ${m.name} (${val}${m.unit} / ${m.goal}${m.unit})`,
-          category: m.category,
-          role: 'secundario',
-          impactDelta: pts,
-          tokenDelta: tks
-        });
-        showToast(`¡Meta cumplida! +${pts} pts · +${tks} 🪙`);
-      } else {
-        showToast('Valor registrado para hoy');
-      }
-      saveState();
-      document.getElementById('token-count').textContent = state.tokens;
+    // ==================== RENDER ====================
+    function renderAll() {
+      document.getElementById('header-tokens').textContent = state.tokens;
+      document.getElementById('today-label').textContent = new Date().toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' });
+      populateSelects();
       renderWheel();
-    }
-
-    // ================= RENDER HÁBITOS =================
-    function setHabitFilter(filter) {
-      currentHabitFilter = filter;
-      document.querySelectorAll('.habit-filter-btn').forEach(btn => {
-        const active = btn.dataset.filter === filter;
-        btn.className = `habit-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ${active ? 'bg-emerald-600 text-white' : 'bg-gray-800 text-gray-300'}`;
-      });
+      renderGoalCards();
+      renderTodayActivity();
       renderHabits();
-    }
-
-    function renderHabits() {
-      const today = getTodayKey();
-      const list = document.getElementById('habits-list');
-      const filtered = state.habits.filter(h => currentHabitFilter === 'all' || h.role === currentHabitFilter);
-
-      if (filtered.length === 0) {
-        list.innerHTML = `<div class="bg-gray-900/60 border border-gray-800 rounded-2xl p-6 text-center text-xs text-gray-400">No hay hábitos en esta vista.</div>`;
-        return;
-      }
-
-      list.innerHTML = filtered.map(h => {
-        const cat = CATEGORIES.find(c => c.id === h.category) || CATEGORIES[0];
-        const freq = FREQUENCY_META[h.frequency] || FREQUENCY_META.diario;
-        const doneToday = state.logs.filter(l => l.habitId === h.id && l.date === today).length;
-            const roleBadge = h.role === 'primordial'
-          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">★ Primordial</span>'
-          : h.role === 'freno'
-            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300">⚠ Freno (resta)</span>'
-            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300">✦ Secundario</span>';
-
-        return `
-          <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2 flex-wrap mb-1">
-                <span class="text-sm font-bold text-white truncate">${h.name}</span>
-                ${roleBadge}
-              </div>
-              <div class="flex items-center gap-2 flex-wrap text-[11px] text-gray-400">
-                <span style="color:${cat.color}" class="font-semibold">${cat.name}</span>
-                <span>·</span>
-                <span>${freq.label}</span>
-                <span>·</span>
-                <span class="font-semibold ${h.role === 'freno' ? 'text-rose-300' : 'text-gray-300'}">${h.role === 'freno' ? '-' : '+'}${h.weight || freq.weight} pts</span>
-                <span>·</span>
-                <span class="${h.role === 'freno' ? 'text-rose-300' : 'text-amber-300'} font-semibold">${h.role === 'freno' ? '-' : '+'}${h.tokens} 🪙</span>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button onclick="openHabitModal('${h.id}')" title="Editar hábito"
-                class="p-2 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-300 text-xs">
-                ✏️
-              </button>
-              <button onclick="logHabit('${h.id}')"
-                class="px-3.5 py-2 rounded-xl text-xs font-bold active:scale-95 transition ${h.role === 'freno' ? 'bg-rose-600/90 hover:bg-rose-500 text-white' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}">
-                ${doneToday > 0 ? `✓ ${doneToday}` : (h.role === 'freno' ? 'Marcar' : 'Hecho')}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function logHabit(habitId) {
-      const h = state.habits.find(x => x.id === habitId);
-      if (!h) return;
-      const baseWeight = h.weight || (FREQUENCY_META[h.frequency]?.weight ?? 1);
-      const isFreno = h.role === 'freno';
-
-      // Multiplicador por recaída para Frenos (tope ×3)
-      let mult = 1;
-      let daysSince = null;
-      if (isFreno) {
-        const lastLog = state.logs.find(l => l.habitId === h.id);
-        if (lastLog && lastLog.date) {
-          const prev = new Date(lastLog.date + 'T00:00:00');
-          const curr = new Date(getTodayKey() + 'T00:00:00');
-          daysSince = Math.max(0, Math.round((curr - prev) / (1000 * 60 * 60 * 24)));
-          if (daysSince < 7) mult = 3;
-          else if (daysSince <= 14) mult = 2;
-          else if (daysSince <= 30) mult = 1.5;
-          else mult = 1;
-        }
-      }
-
-      const finalWeight = Math.round(baseWeight * mult);
-      const impactDelta = isFreno ? -finalWeight : finalWeight;
-      const tokenDelta = isFreno ? -(h.tokens || 0) : (h.tokens || 0);
-
-      state.tokens = Math.max(0, state.tokens + tokenDelta);
-      state.logs.unshift({
-        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        date: getTodayKey(),
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        habitId: h.id,
-        label: h.name,
-        category: h.category,
-        role: h.role,
-        impactDelta,
-        tokenDelta
-      });
-      saveState();
-      document.getElementById('token-count').textContent = state.tokens;
-      renderHabits();
-      renderWheel();
-      const catName = (CATEGORIES.find(c => c.id === h.category) || {}).name || h.category;
-      showToast(isFreno
-        ? `Freno: -${finalWeight} pts en ${catName}${mult > 1 ? ` (×${mult} recaída)` : ''} · -${h.tokens || 0} 🪙`
-        : `¡Bien! +${finalWeight} pts en ${catName} · +${h.tokens || 0} 🪙`
-      );
-    }
-
-    // ================= MODAL HÁBITO =================
-    function openHabitModal(editId = null) {
-      const catSel = document.getElementById('habit-category');
-      catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-
-      document.getElementById('habit-edit-id').value = editId || '';
-      const delBtn = document.getElementById('habit-delete-btn');
-
-      if (editId) {
-        const h = state.habits.find(x => x.id === editId);
-        if (!h) return;
-        document.getElementById('habit-modal-title').textContent = 'Editar Hábito';
-        document.getElementById('habit-name').value = h.name;
-        document.getElementById('habit-category').value = h.category;
-        document.getElementById('habit-role').value = h.role || 'secundario';
-        document.getElementById('habit-frequency').value = h.frequency || 'diario';
-        document.getElementById('habit-tokens').value = h.tokens ?? 5;
-        delBtn.classList.remove('hidden');
-      } else {
-        document.getElementById('habit-modal-title').textContent = 'Nuevo Hábito';
-        document.getElementById('habit-name').value = '';
-        document.getElementById('habit-category').value = 'salud';
-        document.getElementById('habit-role').value = 'primordial';
-        document.getElementById('habit-frequency').value = 'diario';
-        document.getElementById('habit-tokens').value = 5;
-        delBtn.classList.add('hidden');
-      }
-
-      updateHabitWeightPreview();
-      checkPrimordialWarning();
-      document.getElementById('habit-modal').classList.remove('hidden');
-    }
-
-    function closeHabitModal() {
-      document.getElementById('habit-modal').classList.add('hidden');
-    }
-
-    function updateHabitWeightPreview() {
-      const freqKey = document.getElementById('habit-frequency').value;
-      const meta = FREQUENCY_META[freqKey] || FREQUENCY_META.diario;
-      document.getElementById('habit-weight-preview').textContent = `${meta.weight} ${meta.weight === 1 ? 'pt' : 'pts'} / vez`;
-    }
-
-    function checkPrimordialWarning() {
-      const role = document.getElementById('habit-role').value;
-      const cat = document.getElementById('habit-category').value;
-      const editId = document.getElementById('habit-edit-id').value;
-      const warn = document.getElementById('primordial-warning');
-      const frenoExplain = document.getElementById('freno-explain');
-      if (frenoExplain) frenoExplain.classList.toggle('hidden', role !== 'freno');
-      if (role !== 'primordial') {
-        warn.classList.add('hidden');
-        return;
-      }
-      const inCat = state.habits.filter(h => h.id !== editId && h.category === cat && h.role === 'primordial').length;
-      const total = state.habits.filter(h => h.id !== editId && h.role === 'primordial').length;
-      warn.classList.toggle('hidden', !(inCat >= 2 || total >= 6));
-    }
-
-    function saveHabit() {
-      const name = document.getElementById('habit-name').value.trim();
-      if (!name) { showToast('Escribe un nombre para el hábito'); return; }
-      const editId = document.getElementById('habit-edit-id').value;
-      const frequency = document.getElementById('habit-frequency').value;
-      const weight = (FREQUENCY_META[frequency] || FREQUENCY_META.diario).weight;
-      const data = {
-        name,
-        category: document.getElementById('habit-category').value,
-        role: document.getElementById('habit-role').value,
-        frequency,
-        weight,
-        tokens: Math.max(0, parseInt(document.getElementById('habit-tokens').value, 10) || 0)
-      };
-
-      if (editId) {
-        const idx = state.habits.findIndex(h => h.id === editId);
-        if (idx !== -1) state.habits[idx] = { ...state.habits[idx], ...data };
-        showToast('Hábito actualizado');
-      } else {
-        state.habits.push({ id: 'h_' + Date.now(), ...data });
-        showToast('Hábito creado');
-      }
-      saveState();
-      closeHabitModal();
-      renderHabits();
-      renderWheel();
-    }
-
-    function deleteCurrentHabit() {
-      const editId = document.getElementById('habit-edit-id').value;
-      if (!editId) return;
-      state.habits = state.habits.filter(h => h.id !== editId);
-      saveState();
-      closeHabitModal();
-      renderHabits();
-      renderWheel();
-      showToast('Hábito eliminado');
-    }
-
-    // ================= CONFIG / HISTORIAL / RESET =================
-    function setConfigSubtab(sub) {
-      ['history', 'faqs', 'session'].forEach(s => {
-        document.getElementById(`cfg-${s}`).classList.toggle('hidden', s !== sub);
-      });
-      document.querySelectorAll('.cfg-subtab-btn').forEach(btn => {
-        const active = btn.dataset.subtab === sub;
-        btn.className = `cfg-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 ${active ? 'bg-emerald-600 text-white' : 'bg-gray-800 text-gray-300'}`;
-      });
-      if (sub === 'history') renderHistory();
-      if (sub === 'session') renderConfigStatsAndHistory();
-    }
-
-    function renderConfigStatsAndHistory() {
-      document.getElementById('stat-habits').textContent = state.habits.length;
-      document.getElementById('stat-logs').textContent = state.logs.length;
-      document.getElementById('stat-tokens').textContent = state.tokens;
-      document.getElementById('session-start-info').textContent = `Sesión iniciada el ${state.sessionStart}`;
-      renderBaseSliders();
+      renderPomoPending();
       renderHistory();
     }
 
-    function renderBaseSliders() {
-      const container = document.getElementById('base-sliders-list');
-      if (!container) return;
-      container.innerHTML = CATEGORIES.map(c => {
-        const val = state.baseScores[c.id] ?? 50;
+    function populateSelects() {
+      ['habit-category-input', 'card-category-input', 'pomo-category-select'].forEach(id => {
+        const el = document.getElementById(id);
+        const cur = el.value;
+        el.innerHTML = AREAS.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+        if (cur && AREAS.some(a => a.id === cur)) el.value = cur;
+        else if (id === 'pomo-category-select') el.value = 'enfoque';
+      });
+    }
+
+    function renderWheel() {
+      const scores = AREAS.map(a => ({ ...a, score: calcAreaScore(a.id) }));
+      const avg = Math.round(scores.reduce((s, c) => s + c.score, 0) / scores.length);
+      document.getElementById('wheel-avg').textContent = `${avg}%`;
+
+      const svg = document.getElementById('radar-svg');
+      const cx = 160, cy = 160, maxR = 108;
+      let html = '';
+
+      // Concentric circles
+      [0.25, 0.5, 0.75, 1].forEach(r => {
+        html += `<circle cx="${cx}" cy="${cy}" r="${(maxR * r).toFixed(1)}" fill="none" stroke="#1f2937" stroke-width="1" />`;
+      });
+
+      const pts = scores.map((c, i) => {
+        const angle = (Math.PI * 2 * i) / scores.length - Math.PI / 2;
+        const xEnd = cx + Math.cos(angle) * maxR;
+        const yEnd = cy + Math.sin(angle) * maxR;
+        const lx = cx + Math.cos(angle) * (maxR + 28);
+        const ly = cy + Math.sin(angle) * (maxR + 22);
+        html += `<line x1="${cx}" y1="${cy}" x2="${xEnd.toFixed(1)}" y2="${yEnd.toFixed(1)}" stroke="#1f2937" stroke-width="1" />`;
+        html += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#d1d5db" font-size="11" font-weight="600">${c.name}</text>`;
+        const rVal = maxR * (c.score / 100);
+        return { x: cx + Math.cos(angle) * rVal, y: cy + Math.sin(angle) * rVal, color: c.color, score: c.score };
+      });
+
+      const smoothPath = buildSmoothClosedPath(pts);
+      html += `<path d="${smoothPath}" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2.5" />`;
+      pts.forEach(p => {
+        html += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="${p.color}" stroke="#030712" stroke-width="1.5" />`;
+      });
+      svg.innerHTML = html;
+
+      // Single dropdown sliders (clean: name + % + slider only)
+      const list = document.getElementById('areas-list');
+      list.innerHTML = scores.map(c => {
+        const baseVal = state.baseScores[c.id] ?? 50;
         return `
           <div class="space-y-1">
-            <div class="flex justify-between text-xs">
-              <span class="font-semibold" style="color:${c.color}">${c.name}</span>
-              <span id="base-val-${c.id}" class="font-bold text-white tabular-nums">${val}%</span>
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-gray-200">${c.name}</span>
+              <span class="font-bold tabular-nums" style="color:${c.color}">${c.score}%</span>
             </div>
-            <input type="range" min="0" max="100" value="${val}"
-              oninput="updateBaseScore('${c.id}', this.value)"
-              class="w-full accent-emerald-500 cursor-pointer" />
+            <input type="range" min="0" max="100" value="${baseVal}" data-area="${c.id}" class="area-slider w-full accent-emerald-500 cursor-pointer" />
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.area-slider').forEach(sl => {
+        sl.oninput = (e) => {
+          state.baseScores[e.target.dataset.area] = Number(e.target.value);
+          saveState();
+          renderWheel();
+        };
+      });
+    }
+
+    function renderGoalCards() {
+      const container = document.getElementById('goal-cards-container');
+      const today = getTodayKey();
+      if (!state.goalCards.length) {
+        container.innerHTML = `<p class="text-xs text-gray-500 text-center py-4 bg-gray-900 border border-gray-800 rounded-2xl">No tienes tarjetas aún. Toca <strong>+ Tarjeta</strong> para crear una.</p>`;
+        return;
+      }
+      container.innerHTML = state.goalCards.map(c => {
+        const area = AREAS.find(a => a.id === c.category) || AREAS[0];
+        const done = c.validatedDate === today;
+        const val = c.todayVal ?? '';
+        const dirLabel = c.dir === 'max' ? `≤ ${c.goal} ${c.unit}` : `≥ ${c.goal} ${c.unit}`;
+        return `
+          <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-xl shrink-0">${c.emoji || '🎯'}</span>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-white truncate">${c.title}</p>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-gray-800" style="color:${area.color}">${area.name}</span>
+                    <span class="text-[10px] text-gray-400">Meta: ${dirLabel} · +${c.points} pts / +${c.tokens} 🪙</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openEditCard('${c.id}')" title="Editar tarjeta" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition text-xs">✏️</button>
+                <button onclick="deleteCard('${c.id}')" title="Eliminar" class="p-1.5 rounded-lg text-gray-500 hover:text-rose-400 hover:bg-gray-800 transition text-xs">🗑️</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="number" step="any" min="0" value="${val}" placeholder="Hoy (${c.unit})" data-card-input="${c.id}" class="flex-1 bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              <button onclick="validateCard('${c.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0 ${done ? 'bg-gray-800 text-emerald-400 border border-emerald-500/30' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}">
+                ${done ? 'Actualizado' : 'Validar'}
+              </button>
+            </div>
           </div>
         `;
       }).join('');
     }
 
-    function updateBaseScore(catId, val) {
-      const num = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
-      state.baseScores[catId] = num;
-      const lbl = document.getElementById(`base-val-${catId}`);
-      if (lbl) lbl.textContent = `${num}%`;
-      saveState();
-      renderWheel();
+    function renderTodayActivity() {
+      const container = document.getElementById('today-activity-container');
+      const today = getTodayKey();
+      const todayLogs = state.logs.filter(l => l.date === today);
+      if (!todayLogs.length) {
+        container.innerHTML = `<p class="text-xs text-gray-500 text-center py-3">Aún no hay registros hoy.</p>`;
+        return;
+      }
+      const grouped = {};
+      todayLogs.forEach(l => {
+        if (!grouped[l.category]) grouped[l.category] = [];
+        grouped[l.category].push(l);
+      });
+      container.innerHTML = Object.entries(grouped).map(([areaId, items]) => {
+        const area = AREAS.find(a => a.id === areaId) || { name: areaId, color: '#9ca3af' };
+        return `
+          <div class="space-y-1.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider" style="color:${area.color}">${area.name}</p>
+            ${items.map(l => {
+              const isNeg = l.impactDelta < 0;
+              const badgeCls = isNeg ? 'text-rose-400 bg-rose-500/10 border-rose-500/20' : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
+              const sign = l.impactDelta > 0 ? '+' : '';
+              return `
+                <div class="flex items-center justify-between gap-2 bg-gray-950 border border-gray-800/80 rounded-xl px-3 py-2">
+                  <div class="min-w-0">
+                    <p class="text-xs font-medium text-gray-200 truncate">${l.label}</p>
+                    <p class="text-[10px] text-gray-500">${l.time}</p>
+                  </div>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg border shrink-0 tabular-nums ${badgeCls}">${sign}${l.impactDelta} pts</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderHabits() {
+      const container = document.getElementById('habits-list');
+      const filtered = state.habits.filter(h => habitFilter === 'all' || h.role === habitFilter);
+      if (!filtered.length) {
+        container.innerHTML = `<p class="text-xs text-gray-500 text-center py-6">No hay hábitos en este filtro.</p>`;
+        return;
+      }
+      container.innerHTML = filtered.map(h => {
+        const area = AREAS.find(a => a.id === h.category) || AREAS[0];
+        const w = FREQ_WEIGHTS[h.freq] || 1;
+        const isFreno = h.role === 'freno';
+        const roleBadge = h.role === 'primordial'
+          ? '<span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">Primordial</span>'
+          : h.role === 'secundario'
+            ? '<span class="text-[10px] font-bold text-sky-400 bg-sky-500/10 px-1.5 py-0.5 rounded">Secundario</span>'
+            : '<span class="text-[10px] font-bold text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded">Freno</span>';
+        const daysSince = isFreno ? getDaysSinceLastLog(h.id) : null;
+        const mult = isFreno ? getFrenoMultiplier(daysSince) : 1;
+        const effPts = isFreno ? Math.round(w * mult * 10) / 10 : w;
+        const effectText = isFreno
+          ? `⚠ -${effPts} pts en ${area.name}${mult > 1 ? ` (×${mult})` : ''}`
+          : `+${w} pts · ${FREQ_LABELS[h.freq]} · +${h.tokens} 🪙`;
+
+        return `
+          <div class="bg-gray-900 border border-gray-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${roleBadge}
+                <span class="text-[10px] font-semibold" style="color:${area.color}">${area.name}</span>
+              </div>
+              <p class="text-sm font-semibold text-white truncate">${h.name}</p>
+              <p class="text-[11px] ${isFreno ? 'text-rose-400' : 'text-gray-400'}">${effectText}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openEditHabit('${h.id}')" class="p-2 rounded-xl bg-gray-800 text-gray-300 text-xs">✏️</button>
+              <button onclick="logHabit('${h.id}')" class="px-3 py-2 rounded-xl text-xs font-bold transition ${isFreno ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}">
+                ${isFreno ? '- Registrar' : '+ Hecho'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPomoPending() {
+      const box = document.getElementById('pomo-claim-box');
+      const p = state.pomoPending;
+      if (p.cycles > 0) {
+        box.classList.remove('hidden');
+        document.getElementById('pomo-claim-cycles').textContent = `${p.cycles} ${p.cycles === 1 ? 'ciclo' : 'ciclos'}`;
+        const area = AREAS.find(a => a.id === p.category) || AREAS[1];
+        document.getElementById('pomo-claim-summary').textContent = `Sugerencia: +${p.tokens} tokens y +${p.cycles * 2} pts en ${area.name} (${p.totalMins} min).`;
+      } else {
+        box.classList.add('hidden');
+      }
     }
 
     function renderHistory() {
-      const filterDate = document.getElementById('history-date-filter').value;
-      const list = document.getElementById('history-list');
-      const rows = filterDate ? state.logs.filter(l => l.date === filterDate) : state.logs.slice(0, 60);
-
-      if (rows.length === 0) {
-        list.innerHTML = `<p class="text-xs text-gray-500 text-center py-6">No hay registros para mostrar.</p>`;
+      const dateFilter = document.getElementById('history-date-filter').value;
+      const list = document.getElementById('config-history-list');
+      const items = dateFilter ? state.logs.filter(l => l.date === dateFilter) : state.logs.slice(0, 40);
+      if (!items.length) {
+        list.innerHTML = `<p class="text-xs text-gray-500 text-center py-4">Sin registros para mostrar.</p>`;
         return;
       }
-
-      list.innerHTML = rows.map(l => {
-        const cat = CATEGORIES.find(c => c.id === l.category);
-        const sign = l.tokenDelta >= 0 ? '+' : '';
-        return `
-          <div class="bg-gray-800/70 border border-gray-700/60 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0">
-              <div class="font-bold text-white truncate">${l.label}</div>
-              <div class="text-[10px] text-gray-400">${l.date} · ${l.time || ''} · <span style="color:${cat?.color || '#9ca3af'}">${cat?.name || l.category}</span></div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="font-bold ${l.tokenDelta >= 0 ? 'text-amber-300' : 'text-rose-400'}">${sign}${l.tokenDelta} 🪙</span>
-              <button onclick="deleteLog('${l.id}')" title="Eliminar registro" class="text-gray-400 hover:text-rose-400 px-1.5 py-1">🗑</button>
-            </div>
+      list.innerHTML = items.map(l => `
+        <div class="flex items-center justify-between gap-2 bg-gray-950 border border-gray-800 rounded-xl px-3 py-2">
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-gray-200 truncate">${l.label}</p>
+            <p class="text-[10px] text-gray-500">${l.date} ${l.time} · ${l.impactDelta > 0 ? '+' : ''}${l.impactDelta} pts</p>
           </div>
-        `;
-      }).join('');
+          <button onclick="deleteLog('${l.id}')" class="p-1.5 rounded-lg text-gray-500 hover:text-rose-400 text-xs shrink-0">🗑️</button>
+        </div>
+      `).join('');
     }
 
-    function deleteLog(logId) {
-      const log = state.logs.find(l => l.id === logId);
-      if (!log) return;
-      state.tokens = Math.max(0, state.tokens - (log.tokenDelta || 0));
-      state.logs = state.logs.filter(l => l.id !== logId);
-      saveState();
-      document.getElementById('token-count').textContent = state.tokens;
-      renderConfigStatsAndHistory();
-      renderWheel();
-      showToast('Registro eliminado');
-    }
-
-    function openResetModal(mode) {
-      pendingResetMode = mode;
-      const title = document.getElementById('reset-modal-title');
-      const desc = document.getElementById('reset-modal-desc');
-      if (mode === 'logs') {
-        title.textContent = 'Reiniciar progreso de la sesión';
-        desc.textContent = 'Se borrarán todos los registros del historial y los tokens volverán a 0, pero conservarás tus hábitos actuales listos para empezar de nuevo.';
+    // ==================== ACTIONS ====================
+    window.logHabit = function (id) {
+      const h = state.habits.find(x => x.id === id);
+      if (!h) return;
+      const area = AREAS.find(a => a.id === h.category) || AREAS[0];
+      const w = FREQ_WEIGHTS[h.freq] || 1;
+      if (h.role === 'freno') {
+        const days = getDaysSinceLastLog(h.id);
+        const mult = getFrenoMultiplier(days);
+        const penalty = Math.round(w * mult * 10) / 10;
+        const tokPenalty = Math.min(state.tokens, 5);
+        state.tokens -= tokPenalty;
+        state.logs.unshift({
+          id: 'l_' + Date.now(), habitId: h.id, date: getTodayKey(), time: getTimeStr(),
+          label: h.name, category: h.category, role: 'freno',
+          impactDelta: -penalty, tokenDelta: -tokPenalty
+        });
+        const reason = days === null ? 'primera vez' : (days > 30 ? `${days}d limpio` : `recaída en ${days}d`);
+        showToast(`Freno: -${penalty} pts en ${area.name} (×${mult}, ${reason})`, 'error');
       } else {
-        title.textContent = '¿Empezar completamente de cero?';
-        desc.textContent = 'Se borrarán todos tus datos actuales (historial, tokens y hábitos) y la app volverá a su estado inicial de prueba piloto.';
+        state.tokens += h.tokens;
+        state.logs.unshift({
+          id: 'l_' + Date.now(), habitId: h.id, date: getTodayKey(), time: getTimeStr(),
+          label: h.name, category: h.category, role: h.role,
+          impactDelta: w, tokenDelta: h.tokens
+        });
+        showToast(`+${w} pts en ${area.name} · +${h.tokens} 🪙`, 'success');
       }
-      document.getElementById('reset-modal').classList.remove('hidden');
-    }
+      saveState();
+      renderAll();
+    };
 
-    function closeResetModal() {
-      pendingResetMode = null;
-      document.getElementById('reset-modal').classList.add('hidden');
-    }
+    window.validateCard = function (id) {
+      const c = state.goalCards.find(x => x.id === id);
+      if (!c) return;
+      const input = document.querySelector(`[data-card-input="${id}"]`);
+      const val = parseFloat(input.value);
+      if (isNaN(val) || val < 0) { showToast('Ingresa un valor válido.', 'error'); return; }
+      c.todayVal = val;
+      const met = c.dir === 'max' ? val <= c.goal : val >= c.goal;
+      const today = getTodayKey();
+      const firstTimeToday = c.validatedDate !== today;
+      c.validatedDate = today;
 
-    function executeReset() {
-      if (pendingResetMode === 'logs') {
+      if (met && firstTimeToday) {
+        state.tokens += c.tokens;
+        state.logs.unshift({
+          id: 'l_' + Date.now(), date: today, time: getTimeStr(),
+          label: `${c.emoji} ${c.title} (${val} ${c.unit})`, category: c.category,
+          role: 'primordial', impactDelta: c.points, tokenDelta: c.tokens
+        });
+        showToast(`¡Meta cumplida! +${c.points} pts · +${c.tokens} 🪙`, 'success');
+      } else if (!met) {
+        showToast(`Registrado (${val} ${c.unit}). Meta: ${c.dir === 'max' ? '≤' : '≥'} ${c.goal}.`, 'info');
+      } else {
+        showToast('Valor de hoy actualizado.', 'info');
+      }
+      saveState();
+      renderAll();
+    };
+
+    window.deleteCard = function (id) {
+      showConfirm('Eliminar tarjeta', '¿Seguro que deseas eliminar esta tarjeta de meta diaria?', () => {
+        state.goalCards = state.goalCards.filter(c => c.id !== id);
+        saveState();
+        renderAll();
+      });
+    };
+
+    window.deleteLog = function (id) {
+      const idx = state.logs.findIndex(l => l.id === id);
+      if (idx === -1) return;
+      const log = state.logs[idx];
+      state.tokens = Math.max(0, state.tokens - (Number(log.tokenDelta) || 0));
+      state.logs.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast('Registro eliminado.', 'info');
+    };
+
+    // Habit Filters
+    document.querySelectorAll('.hfilter-btn').forEach(btn => {
+      btn.onclick = () => {
+        habitFilter = btn.dataset.hfilter;
+        document.querySelectorAll('.hfilter-btn').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'hfilter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-gray-950 shrink-0'
+            : 'hfilter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-900 text-gray-400 border border-gray-800 shrink-0';
+        });
+        renderHabits();
+      };
+    });
+
+    // Habit Modal
+    const habitModal = document.getElementById('habit-modal');
+    document.getElementById('habit-role-input').onchange = (e) => {
+      document.getElementById('freno-note').classList.toggle('hidden', e.target.value !== 'freno');
+    };
+    document.getElementById('btn-open-habit-modal').onclick = () => {
+      document.getElementById('habit-modal-title').textContent = 'Nuevo Hábito';
+      document.getElementById('habit-id-input').value = '';
+      document.getElementById('habit-form').reset();
+      document.getElementById('freno-note').classList.add('hidden');
+      habitModal.classList.remove('hidden');
+    };
+    window.openEditHabit = function (id) {
+      const h = state.habits.find(x => x.id === id);
+      if (!h) return;
+      document.getElementById('habit-modal-title').textContent = 'Editar Hábito';
+      document.getElementById('habit-id-input').value = h.id;
+      document.getElementById('habit-name-input').value = h.name;
+      document.getElementById('habit-category-input').value = h.category;
+      document.getElementById('habit-role-input').value = h.role;
+      document.getElementById('habit-freq-input').value = h.freq;
+      document.getElementById('habit-tokens-input').value = h.tokens;
+      document.getElementById('freno-note').classList.toggle('hidden', h.role !== 'freno');
+      habitModal.classList.remove('hidden');
+    };
+    document.getElementById('btn-close-habit-modal').onclick = () => habitModal.classList.add('hidden');
+    document.getElementById('btn-cancel-habit-modal').onclick = () => habitModal.classList.add('hidden');
+    document.getElementById('habit-form').onsubmit = (e) => {
+      e.preventDefault();
+      const id = document.getElementById('habit-id-input').value;
+      const obj = {
+        id: id || 'h_' + Date.now(),
+        name: document.getElementById('habit-name-input').value.trim(),
+        category: document.getElementById('habit-category-input').value,
+        role: document.getElementById('habit-role-input').value,
+        freq: document.getElementById('habit-freq-input').value,
+        tokens: parseInt(document.getElementById('habit-tokens-input').value, 10) || 0
+      };
+      if (id) {
+        const idx = state.habits.findIndex(x => x.id === id);
+        if (idx >= 0) state.habits[idx] = obj;
+      } else {
+        state.habits.push(obj);
+      }
+      saveState();
+      renderAll();
+      habitModal.classList.add('hidden');
+      showToast('Hábito guardado.', 'success');
+    };
+
+    // Card Modal
+    const cardModal = document.getElementById('card-modal');
+    document.getElementById('card-unit-select').onchange = (e) => {
+      document.getElementById('card-custom-unit-wrap').classList.toggle('hidden', e.target.value !== 'custom');
+    };
+    document.getElementById('card-points-input').oninput = (e) => {
+      document.getElementById('card-tokens-input').value = e.target.value;
+    };
+    document.getElementById('btn-open-card-modal').onclick = () => {
+      document.getElementById('card-modal-title').textContent = 'Nueva Tarjeta de Meta';
+      document.getElementById('card-id-input').value = '';
+      document.getElementById('card-form').reset();
+      document.getElementById('card-custom-unit-wrap').classList.add('hidden');
+      cardModal.classList.remove('hidden');
+    };
+    window.openEditCard = function (id) {
+      const c = state.goalCards.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('card-modal-title').textContent = 'Editar Tarjeta';
+      document.getElementById('card-id-input').value = c.id;
+      document.getElementById('card-emoji-input').value = c.emoji || '🎯';
+      document.getElementById('card-title-input').value = c.title;
+      document.getElementById('card-category-input').value = c.category;
+      document.getElementById('card-dir-input').value = c.dir;
+      document.getElementById('card-goal-input').value = c.goal;
+      document.getElementById('card-points-input').value = c.points;
+      document.getElementById('card-tokens-input').value = c.tokens;
+      const sel = document.getElementById('card-unit-select');
+      const presetUnits = ['h', 'min', 'km', 'm', 'pasos', 'vasos', 'págs'];
+      if (presetUnits.includes(c.unit)) {
+        sel.value = c.unit;
+        document.getElementById('card-custom-unit-wrap').classList.add('hidden');
+      } else {
+        sel.value = 'custom';
+        document.getElementById('card-custom-unit-input').value = c.unit;
+        document.getElementById('card-custom-unit-wrap').classList.remove('hidden');
+      }
+      cardModal.classList.remove('hidden');
+    };
+    document.getElementById('btn-close-card-modal').onclick = () => cardModal.classList.add('hidden');
+    document.getElementById('btn-cancel-card-modal').onclick = () => cardModal.classList.add('hidden');
+    document.getElementById('card-form').onsubmit = (e) => {
+      e.preventDefault();
+      const id = document.getElementById('card-id-input').value;
+      const selUnit = document.getElementById('card-unit-select').value;
+      const unit = selUnit === 'custom' ? (document.getElementById('card-custom-unit-input').value.trim() || 'u') : selUnit;
+      const existing = id ? state.goalCards.find(x => x.id === id) : null;
+      const obj = {
+        id: id || 'c_' + Date.now(),
+        emoji: document.getElementById('card-emoji-input').value.trim() || '🎯',
+        title: document.getElementById('card-title-input').value.trim(),
+        category: document.getElementById('card-category-input').value,
+        dir: document.getElementById('card-dir-input').value,
+        goal: parseFloat(document.getElementById('card-goal-input').value) || 1,
+        unit,
+        points: parseInt(document.getElementById('card-points-input').value, 10) || 5,
+        tokens: parseInt(document.getElementById('card-tokens-input').value, 10) || 5,
+        todayVal: existing ? existing.todayVal : '',
+        validatedDate: existing ? existing.validatedDate : null
+      };
+      if (id) {
+        const idx = state.goalCards.findIndex(x => x.id === id);
+        if (idx >= 0) state.goalCards[idx] = obj;
+      } else {
+        state.goalCards.push(obj);
+      }
+      saveState();
+      renderAll();
+      cardModal.classList.add('hidden');
+      showToast('Tarjeta guardada.', 'success');
+    };
+
+    // History filter & Resets
+    document.getElementById('history-date-filter').onchange = renderHistory;
+    document.getElementById('btn-reset-logs').onclick = () => {
+      showConfirm('Reiniciar registros', 'Se borrará tu historial y tokens, pero conservarás tus hábitos y tarjetas.', () => {
         state.logs = [];
         state.tokens = 0;
-        state.sessionStart = getTodayKey();
-      } else if (pendingResetMode === 'all') {
+        state.pomoPending = { cycles: 0, totalMins: 0, tokens: 0, category: 'enfoque' };
+        saveState();
+        renderAll();
+        showToast('Registros reiniciados.', 'info');
+      });
+    };
+    document.getElementById('btn-reset-all').onclick = () => {
+      showConfirm('Resetear todo desde cero', 'Se restaurarán los valores iniciales del piloto.', () => {
         state = getDefaultState();
-      }
-      saveState();
-      closeResetModal();
-      renderWheel();
-      renderHabits();
-      renderConfigStatsAndHistory();
-      showToast('Sesión reiniciada');
+        saveState();
+        renderAll();
+        showToast('Sesión reiniciada desde cero.', 'info');
+      });
+    };
+
+    // ==================== POMODORO (MANUAL CLAIM) ====================
+    let pMode = 'work', pRunning = false, pTimer = null, pSecs = 25 * 60;
+    function fmt(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+    function updatePomoUI() {
+      document.getElementById('pomo-display').textContent = fmt(pSecs);
+      const b = document.getElementById('pomo-mode-badge');
+      b.textContent = pMode === 'work' ? 'Enfoque' : 'Descanso';
+      b.className = pMode === 'work'
+        ? 'inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 mb-3'
+        : 'inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mb-3';
+      document.getElementById('btn-pomo-start').textContent = pRunning ? 'Pausar' : 'Iniciar';
     }
-
-    // ================= POMODORO PERSISTENTE =================
-    let pomoInterval = null;
-    let pomo = loadPomo();
-
-    function defaultPomo() {
-      return {
-        focusMin: 45,
-        breakMin: 15,
-        longBreakMin: 15,
-        cyclesPerBlock: 2,
-        totalBlocks: 2,
-        tokensPerFocus: 5,
-        autoSwitch: true,
-        block: 1,
-        cycle: 1,
-        phase: 'focus', // 'focus' | 'break' | 'longbreak'
-        remSec: 45 * 60,
-        running: false,
-        endTime: null
-      };
-    }
-
-    function loadPomo() {
-      try {
-        const raw = localStorage.getItem(POMO_KEY);
-        if (!raw) return defaultPomo();
-        const p = { ...defaultPomo(), ...JSON.parse(raw) };
-        if (p.running && p.endTime) {
-          p.remSec = Math.max(0, Math.round((p.endTime - Date.now()) / 1000));
-        }
-        return p;
-      } catch {
-        return defaultPomo();
-      }
-    }
-
-    function savePomo() {
-      localStorage.setItem(POMO_KEY, JSON.stringify(pomo));
-    }
-
-    function playChime() {
+    function playBeep() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15);
-        gain.gain.setValueAtTime(0.2, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.6);
-      } catch {}
-      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        const g = ctx.createGain();
+        osc.frequency.value = 740;
+        g.gain.setValueAtTime(0.15, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.5);
+      } catch (e) {}
     }
-
-    function syncPomoInputs() {
-      document.getElementById('pomo-focus-min').value = pomo.focusMin;
-      document.getElementById('pomo-break-min').value = pomo.breakMin;
-      document.getElementById('pomo-longbreak-min').value = pomo.longBreakMin;
-      document.getElementById('pomo-cycles').value = pomo.cyclesPerBlock;
-      document.getElementById('pomo-blocks').value = pomo.totalBlocks;
-      document.getElementById('pomo-tokens').value = pomo.tokensPerFocus;
-      document.getElementById('pomo-autoswitch').checked = !!pomo.autoSwitch;
-    }
-
-    function savePomoConfig() {
-      pomo.autoSwitch = document.getElementById('pomo-autoswitch').checked;
-      savePomo();
-    }
-
-    function applyPomoSettings() {
-      pomo.focusMin = Math.max(1, parseInt(document.getElementById('pomo-focus-min').value, 10) || 45);
-      pomo.breakMin = Math.max(1, parseInt(document.getElementById('pomo-break-min').value, 10) || 15);
-      pomo.longBreakMin = Math.max(1, parseInt(document.getElementById('pomo-longbreak-min').value, 10) || 15);
-      pomo.cyclesPerBlock = Math.max(1, parseInt(document.getElementById('pomo-cycles').value, 10) || 2);
-      pomo.totalBlocks = Math.max(1, parseInt(document.getElementById('pomo-blocks').value, 10) || 2);
-      pomo.tokensPerFocus = Math.max(1, parseInt(document.getElementById('pomo-tokens').value, 10) || 5);
-      if (!pomo.running) {
-        pomo.remSec = (pomo.phase === 'focus' ? pomo.focusMin : pomo.phase === 'break' ? pomo.breakMin : pomo.longBreakMin) * 60;
-      }
-      savePomo();
-      renderPomo();
-    }
-
-    function renderPomo() {
-      const m = String(Math.floor(pomo.remSec / 60)).padStart(2, '0');
-      const s = String(pomo.remSec % 60).padStart(2, '0');
-      document.getElementById('pomo-display').textContent = `${m}:${s}`;
-      document.getElementById('pomo-start-btn').textContent = pomo.running ? 'Pausar' : 'Iniciar';
-
-      const phaseBadge = document.getElementById('pomo-phase-badge');
-      const status = document.getElementById('pomo-status-label');
-      if (pomo.phase === 'focus') {
-        status.textContent = `Bloque ${pomo.block}/${pomo.totalBlocks} · Ciclo ${pomo.cycle}/${pomo.cyclesPerBlock} · Enfoque`;
-        phaseBadge.textContent = 'ENFOQUE';
-        phaseBadge.className = 'mt-2 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
-      } else if (pomo.phase === 'break') {
-        status.textContent = `Bloque ${pomo.block}/${pomo.totalBlocks} · Ciclo ${pomo.cycle}/${pomo.cyclesPerBlock} · Descanso`;
-        phaseBadge.textContent = 'DESCANSO';
-        phaseBadge.className = 'mt-2 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300';
-      } else {
-        status.textContent = `Descanso largo entre Bloque ${pomo.block} y ${pomo.block + 1}`;
-        phaseBadge.textContent = 'DESCANSO LARGO';
-        phaseBadge.className = 'mt-2 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
-      }
-    }
-
-    function togglePomodoro() {
-      if (pomo.running) {
-        pomo.running = false;
-        pomo.endTime = null;
-        clearInterval(pomoInterval);
-        savePomo();
-        renderPomo();
-      } else {
-        pomo.running = true;
-        pomo.endTime = Date.now() + pomo.remSec * 1000;
-        savePomo();
-        startPomoLoop();
-        renderPomo();
-      }
-    }
-
-    function startPomoLoop() {
-      clearInterval(pomoInterval);
-      pomoInterval = setInterval(() => {
-        if (!pomo.running) return;
-        pomo.remSec = Math.max(0, Math.round((pomo.endTime - Date.now()) / 1000));
-        if (pomo.remSec <= 0) {
-          completePomoModule();
-        } else {
-          renderPomo();
+    document.getElementById('btn-pomo-start').onclick = () => {
+      if (pRunning) { clearInterval(pTimer); pRunning = false; updatePomoUI(); return; }
+      pRunning = true;
+      pTimer = setInterval(() => {
+        pSecs -= 1;
+        if (pSecs <= 0) {
+          clearInterval(pTimer); pRunning = false; playBeep();
+          if (pMode === 'work') {
+            const w = parseInt(document.getElementById('pomo-work-input').value, 10) || 25;
+            const r = parseInt(document.getElementById('pomo-reward-input').value, 10) || 5;
+            const cat = document.getElementById('pomo-category-select').value || 'enfoque';
+            state.pomoPending.cycles += 1;
+            state.pomoPending.totalMins += w;
+            state.pomoPending.tokens += r;
+            state.pomoPending.category = cat;
+            saveState();
+            renderPomoPending();
+            showToast('¡Ciclo completado! Toca "Finalizar y reclamar" cuando termines.', 'info');
+            pMode = 'break';
+            pSecs = (parseInt(document.getElementById('pomo-break-input').value, 10) || 5) * 60;
+          } else {
+            pMode = 'work';
+            pSecs = (parseInt(document.getElementById('pomo-work-input').value, 10) || 25) * 60;
+          }
         }
-      }, 500);
-    }
-
-    function completePomoModule() {
-      playChime();
-      clearInterval(pomoInterval);
-      pomo.running = false;
-      pomo.endTime = null;
-
-      if (pomo.phase === 'focus') {
-        state.tokens += pomo.tokensPerFocus;
-        state.logs.unshift({
-          id: 'pomo_' + Date.now(),
-          date: getTodayKey(),
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          habitId: null,
-          label: `Pomodoro (${pomo.focusMin} min)`,
-          category: 'carrera',
-          role: 'secundario',
-          impactDelta: 1,
-          tokenDelta: pomo.tokensPerFocus
-        });
-        saveState();
-        document.getElementById('token-count').textContent = state.tokens;
-
-        // Cierre limpio si es el último enfoque del último bloque
-        if (pomo.block >= pomo.totalBlocks && pomo.cycle >= pomo.cyclesPerBlock) {
-          pomo.block = 1;
-          pomo.cycle = 1;
-          pomo.phase = 'focus';
-          pomo.remSec = pomo.focusMin * 60;
-          savePomo();
-          renderPomo();
-          showToast('¡Sesión completada! 🎉');
-          return;
-        }
-
-        // Pasar a descanso largo o descanso corto
-        if (pomo.cycle >= pomo.cyclesPerBlock) {
-          pomo.phase = 'longbreak';
-          pomo.remSec = pomo.longBreakMin * 60;
-        } else {
-          pomo.phase = 'break';
-          pomo.remSec = pomo.breakMin * 60;
-        }
-      } else if (pomo.phase === 'break') {
-        pomo.cycle += 1;
-        pomo.phase = 'focus';
-        pomo.remSec = pomo.focusMin * 60;
-      } else if (pomo.phase === 'longbreak') {
-        pomo.block += 1;
-        pomo.cycle = 1;
-        pomo.phase = 'focus';
-        pomo.remSec = pomo.focusMin * 60;
-      }
-
-      if (pomo.autoSwitch) {
-        pomo.running = true;
-        pomo.endTime = Date.now() + pomo.remSec * 1000;
-        startPomoLoop();
-      }
-      savePomo();
-      renderPomo();
-    }
-
-    function skipPomodoroModule() {
-      pomo.running = false;
-      pomo.endTime = null;
-      clearInterval(pomoInterval);
-      if (pomo.phase === 'focus') {
-        if (pomo.block >= pomo.totalBlocks && pomo.cycle >= pomo.cyclesPerBlock) {
-          resetPomodoro();
-          return;
-        }
-        pomo.phase = pomo.cycle >= pomo.cyclesPerBlock ? 'longbreak' : 'break';
-        pomo.remSec = (pomo.phase === 'longbreak' ? pomo.longBreakMin : pomo.breakMin) * 60;
-      } else if (pomo.phase === 'break') {
-        pomo.cycle += 1;
-        pomo.phase = 'focus';
-        pomo.remSec = pomo.focusMin * 60;
-      } else {
-        pomo.block += 1;
-        pomo.cycle = 1;
-        pomo.phase = 'focus';
-        pomo.remSec = pomo.focusMin * 60;
-      }
-      savePomo();
-      renderPomo();
-    }
-
-    // ================= AUDIO AMBIENTAL (LLUVIA / RUIDO) =================
-    let ambientCtx = null;
-    let ambientSource = null;
-    let ambientGain = null;
-    let currentSound = 'none';
-
-    function startAmbientSound(type) {
-      if (ambientSource) {
-        try { ambientSource.stop(); } catch (e) {}
-        ambientSource = null;
-      }
-      currentSound = type;
-      document.querySelectorAll('.sound-btn').forEach(btn => {
-        const active = btn.dataset.sound === type;
-        btn.className = active
-          ? 'sound-btn py-2 rounded-xl text-xs font-bold border transition bg-emerald-500/20 border-emerald-500 text-emerald-300'
-          : 'sound-btn py-2 rounded-xl text-xs font-semibold border transition bg-gray-800 border-gray-700 text-gray-300';
+        updatePomoUI();
+      }, 1000);
+      updatePomoUI();
+    };
+    document.getElementById('btn-pomo-reset').onclick = () => {
+      clearInterval(pTimer); pRunning = false;
+      pSecs = (parseInt(document.getElementById(pMode === 'work' ? 'pomo-work-input' : 'pomo-break-input').value, 10) || 25) * 60;
+      updatePomoUI();
+    };
+    document.getElementById('btn-pomo-skip').onclick = () => {
+      clearInterval(pTimer); pRunning = false;
+      pMode = pMode === 'work' ? 'break' : 'work';
+      pSecs = (parseInt(document.getElementById(pMode === 'work' ? 'pomo-work-input' : 'pomo-break-input').value, 10) || 25) * 60;
+      updatePomoUI();
+    };
+    document.querySelectorAll('.pomo-preset').forEach(b => {
+      b.onclick = () => {
+        clearInterval(pTimer); pRunning = false; pMode = 'work';
+        document.getElementById('pomo-work-input').value = b.dataset.work;
+        document.getElementById('pomo-break-input').value = b.dataset.break;
+        document.getElementById('pomo-reward-input').value = b.dataset.reward;
+        pSecs = parseInt(b.dataset.work, 10) * 60;
+        updatePomoUI();
+      };
+    });
+    document.getElementById('btn-pomo-claim').onclick = () => {
+      const p = state.pomoPending;
+      if (p.cycles <= 0) return;
+      const pts = p.cycles * 2;
+      state.tokens += p.tokens;
+      state.logs.unshift({
+        id: 'l_' + Date.now(), date: getTodayKey(), time: getTimeStr(),
+        label: `Pomodoro (${p.cycles} ciclos · ${p.totalMins} min)`,
+        category: p.category, role: 'primordial', impactDelta: pts, tokenDelta: p.tokens
       });
-      if (type === 'none') return;
+      state.pomoPending = { cycles: 0, totalMins: 0, tokens: 0, category: p.category };
+      saveState();
+      renderAll();
+      showToast(`¡Reclamado! +${pts} pts · +${p.tokens} 🪙`, 'success');
+    };
+    document.getElementById('btn-pomo-discard').onclick = () => {
+      state.pomoPending = { cycles: 0, totalMins: 0, tokens: 0, category: 'enfoque' };
+      saveState();
+      renderPomoPending();
+    };
 
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!ambientCtx) ambientCtx = new AudioCtx();
-        if (ambientCtx.state === 'suspended') ambientCtx.resume();
-
-        const bufferSize = ambientCtx.sampleRate * 2;
-        const buffer = ambientCtx.createBuffer(1, bufferSize, ambientCtx.sampleRate);
-        const output = buffer.getChannelData(0);
-
-        if (type === 'rain') {
-          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-          for (let i = 0; i < bufferSize; i++) {
-            const white = Math.random() * 2 - 1;
-            b0 = 0.99886 * b0 + white * 0.0555179;
-            b1 = 0.99332 * b1 + white * 0.0750759;
-            b2 = 0.96900 * b2 + white * 0.1538520;
-            b3 = 0.86650 * b3 + white * 0.3104856;
-            b4 = 0.55000 * b4 + white * 0.5329522;
-            b5 = -0.7616 * b5 - white * 0.0168980;
-            output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.05;
-            b6 = white * 0.115926;
-          }
-        } else {
-          let lastOut = 0;
-          for (let i = 0; i < bufferSize; i++) {
-            const white = Math.random() * 2 - 1;
-            output[i] = (lastOut + (0.02 * white)) / 1.02;
-            lastOut = output[i];
-            output[i] *= 0.28;
-          }
-        }
-
-        ambientSource = ambientCtx.createBufferSource();
-        ambientSource.buffer = buffer;
-        ambientSource.loop = true;
-
-        ambientGain = ambientCtx.createGain();
-        const vol = (parseInt(document.getElementById('ambient-volume').value, 10) || 40) / 100;
-        ambientGain.gain.value = vol * 0.6;
-
-        ambientSource.connect(ambientGain);
-        ambientGain.connect(ambientCtx.destination);
-        ambientSource.start();
-      } catch (e) {
-        showToast('No se pudo activar el audio ambiental');
-      }
+    // ==================== AMBIENT SOUND & WAKE LOCK ====================
+    let ambCtx = null, ambSrc = null, ambGain = null, curSound = 'none';
+    function updateSoundBtns() {
+      document.querySelectorAll('.sound-btn').forEach(b => {
+        const a = b.dataset.sound === curSound;
+        b.className = a
+          ? 'sound-btn py-2 rounded-xl text-xs font-bold border transition bg-amber-500/20 border-amber-500 text-amber-300'
+          : 'sound-btn py-2 rounded-xl text-xs font-semibold border transition bg-gray-950 border-gray-800 text-gray-400';
+      });
     }
+    document.querySelectorAll('.sound-btn').forEach(b => {
+      b.onclick = () => {
+        if (ambSrc) { try { ambSrc.stop(); } catch (e) {} ambSrc = null; }
+        curSound = b.dataset.sound;
+        updateSoundBtns();
+        if (curSound === 'none') return;
+        try {
+          if (!ambCtx) ambCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const buf = ambCtx.createBuffer(1, ambCtx.sampleRate * 2, ambCtx.sampleRate);
+          const out = buf.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < out.length; i++) {
+            const w = Math.random() * 2 - 1;
+            out[i] = curSound === 'brown' ? (last = (last + 0.02 * w) / 1.02) * 0.35 : w * 0.08;
+          }
+          ambSrc = ambCtx.createBufferSource();
+          ambSrc.buffer = buf; ambSrc.loop = true;
+          ambGain = ambCtx.createGain();
+          ambGain.gain.value = (document.getElementById('ambient-volume').value / 100) * 0.6;
+          ambSrc.connect(ambGain); ambGain.connect(ambCtx.destination);
+          ambSrc.start();
+        } catch (e) {}
+      };
+    });
+    document.getElementById('ambient-volume').oninput = (e) => {
+      document.getElementById('ambient-vol-label').textContent = `${e.target.value}%`;
+      if (ambGain) ambGain.gain.value = (e.target.value / 100) * 0.6;
+    };
 
-    function updateAmbientVolume(val) {
-      document.getElementById('ambient-vol-label').textContent = `${val}%`;
-      if (ambientGain) ambientGain.gain.value = (parseInt(val, 10) / 100) * 0.6;
-    }
-
-    // ================= PANTALLA ENCENDIDA (WAKE LOCK) =================
     let wakeLock = null;
-    async function toggleWakeLock() {
-      const btn = document.getElementById('btn-wakelock');
-      const status = document.getElementById('wakelock-status');
-      if (!('wakeLock' in navigator)) {
-        status.textContent = 'Estado: Tu navegador no soporta Wake Lock.';
-        showToast('Tu navegador no soporta mantener la pantalla encendida');
-        return;
-      }
+    const wakeBtn = document.getElementById('btn-wakelock');
+    wakeBtn.onclick = async () => {
+      if (!('wakeLock' in navigator)) { showToast('Wake Lock no soportado.', 'error'); return; }
       if (wakeLock) {
-        await wakeLock.release();
-        wakeLock = null;
-        btn.textContent = 'OFF';
-        btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-gray-800 border border-gray-700 text-gray-300 transition shrink-0';
-        status.textContent = 'Estado: Inactivo';
+        await wakeLock.release(); wakeLock = null;
+        wakeBtn.textContent = 'OFF';
+        wakeBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-gray-800 border border-gray-700 text-gray-300 transition shrink-0';
+        document.getElementById('wakelock-status').textContent = 'Estado: Inactivo';
       } else {
         try {
           wakeLock = await navigator.wakeLock.request('screen');
-          btn.textContent = 'ON';
-          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 border border-emerald-500 text-white transition shrink-0';
-          status.textContent = 'Estado: Pantalla activa mientras esta pestaña esté abierta.';
-          wakeLock.addEventListener('release', () => {
-            wakeLock = null;
-            btn.textContent = 'OFF';
-            btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-gray-800 border border-gray-700 text-gray-300 transition shrink-0';
-            status.textContent = 'Estado: Inactivo';
-          });
-        } catch (err) {
-          status.textContent = 'Estado: No se pudo activar el bloqueo.';
-        }
-      }
-    }
-
-    // ================= INICIALIZACIÓN =================
-    window.onload = function () {
-      const todayStr = new Date().toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
-      document.getElementById('header-date').textContent = todayStr;
-      renderWheel();
-      renderHabits();
-      syncPomoInputs();
-      renderPomo();
-      if (pomo.running && pomo.endTime) {
-        if (pomo.remSec <= 0) completePomoModule();
-        else startPomoLoop();
+          wakeBtn.textContent = 'ON';
+          wakeBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 border border-emerald-500 text-white transition shrink-0';
+          document.getElementById('wakelock-status').textContent = 'Estado: Pantalla activa';
+        } catch (e) {}
       }
     };
+
+    // ==================== INIT ====================
+    switchTab('wheel');
+    updateSoundBtns();
+    updatePomoUI();
+    renderAll();
   </script>
 </body>
 </html>
