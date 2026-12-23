@@ -102,46 +102,31 @@
         <div id="areas-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 pt-3 border-t border-gray-800"></div>
       </details>
 
-      <!-- Tarjeta de Meta de Tiempo en Pantalla (Restaurada y customizable) -->
+      <!-- Tarjetas de Metas Diarias Personalizables -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-white">Metas Diarias</h3>
+            <p class="text-[11px] text-gray-400">Personaliza tus tarjetas (pantalla, agua, pasos, km...)</p>
+          </div>
+          <button onclick="openMetricModal()"
+            class="bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold px-3 py-1.5 rounded-xl active:scale-95 transition">
+            + Tarjeta
+          </button>
+        </div>
+        <div id="metrics-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Actividad de Hoy agrupada por Área -->
       <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 shadow-xl space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-sm font-bold flex items-center gap-1.5"><span>📱</span> Meta de Tiempo en Pantalla</h3>
-            <p class="text-[11px] text-gray-400">Personaliza tu meta diaria y valida tu uso de hoy.</p>
+            <h3 class="text-sm font-bold text-white">Actividad de Hoy</h3>
+            <p class="text-[11px] text-gray-400">Agrupada por área · incluye frenos restados</p>
           </div>
-          <span id="screen-status-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-gray-800 text-gray-400">Pendiente</span>
+          <span id="today-summary-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-gray-800 text-gray-300">0 pts</span>
         </div>
-        <div class="grid grid-cols-2 gap-3 text-xs">
-          <div>
-            <label class="block text-gray-400 mb-1">Meta diaria (horas)</label>
-            <input type="number" id="screen-goal-input" step="0.5" min="1" max="24" onchange="saveScreenGoal()"
-              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white font-semibold" />
-          </div>
-          <div>
-            <label class="block text-gray-400 mb-1">Horas hoy (teléfono)</label>
-            <input type="number" id="screen-actual-input" step="0.1" min="0" max="24" placeholder="Ej. 6.5"
-              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white font-semibold" />
-          </div>
-        </div>
-        <div>
-          <div class="flex justify-between text-[11px] mb-1">
-            <span class="text-gray-400">Uso vs. Meta</span>
-            <span id="screen-progress-label" class="font-bold text-gray-200 tabular-nums">0h / 12h</span>
-          </div>
-          <div class="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden">
-            <div id="screen-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:0%"></div>
-          </div>
-        </div>
-        <div class="flex items-center justify-between gap-2">
-          <label class="inline-flex items-center gap-2 text-[11px] text-gray-400 cursor-pointer">
-            <input type="checkbox" id="screen-penalize-checkbox" checked class="w-3.5 h-3.5 accent-rose-500 rounded" />
-            <span>Restar si me paso</span>
-          </label>
-          <button onclick="validateScreenTime()"
-            class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-xl active:scale-95 transition">
-            Validar (+10 🪙)
-          </button>
-        </div>
+        <div id="today-activity-by-area" class="space-y-3"></div>
       </div>
     </section>
 
@@ -467,57 +452,76 @@
           </div>
           <div>
             <label class="block text-xs text-gray-400 mb-1">Rol</label>
-            <select id="habit-role" onchange="checkPrimordialWarning()"
-              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-xs">
-              <option value="primordial">★ Primordial</option>
-              <option value="secundario">✦ Secundario</option>
-              <option value="freno">⚠ Freno (negativo)</option>
-            </select>
+  <!-- MODAL: NUEVA TARJETA DE META DIARIA -->
+  <div id="metric-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-gray-900 border border-gray-800 rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Nueva Tarjeta de Meta Diaria</h3>
+        <button onclick="closeMetricModal()" class="text-gray-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div class="flex gap-2">
+          <div class="w-16">
+            <label class="block text-xs text-gray-400 mb-1">Emoji</label>
+            <input type="text" id="metric-emoji" value="💧" maxlength="4"
+              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-2 py-2.5 text-center text-white" />
+          </div>
+          <div class="flex-1">
+            <label class="block text-xs text-gray-400 mb-1">Nombre</label>
+            <input type="text" id="metric-name" placeholder="Ej. Vasos de agua, Pasos..."
+              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
           </div>
         </div>
-
-        <!-- Aviso inteligente de sobrecarga -->
-        <div id="primordial-warning" class="hidden bg-amber-500/15 border border-amber-500/30 text-amber-200 text-[11px] rounded-xl px-3 py-2 leading-snug">
-          Tienes varios hábitos Primordiales activos. Lo ideal son 5–6 al día (máx. 2 por área) para mantener tu sistema sostenible.
-        </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-gray-400 mb-1">Frecuencia</label>
-            <select id="habit-frequency" onchange="updateHabitWeightPreview()"
+            <label class="block text-xs text-gray-400 mb-1">Meta diaria</label>
+            <input type="number" id="metric-goal" step="any" min="0.1" value="8"
+              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Unidad de medida</label>
+            <select id="metric-unit-preset" onchange="onMetricUnitPresetChange()"
               class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-xs">
-              <option value="diario">Diario</option>
-              <option value="2x_semana">2× por semana</option>
-              <option value="3x_semana">3× por semana</option>
-              <option value="4x_semana">4× por semana</option>
-              <option value="5x_semana">5× por semana</option>
-              <option value="6x_semana">6× por semana</option>
-              <option value="semanal">Semanal (1×/sem)</option>
-              <option value="quincenal">Quincenal</option>
-              <option value="mensual">Mensual</option>
-              <option value="trimestral">Trimestral</option>
+              <option value="h">Tiempo: horas (h)</option>
+              <option value="min">Tiempo: minutos (min)</option>
+              <option value="km">Distancia: kilómetros (km)</option>
+              <option value="m">Distancia: metros (m)</option>
+              <option value="pasos">Número: pasos</option>
+              <option value="vasos" selected>Número: vasos</option>
+              <option value="págs">Número: páginas</option>
+              <option value="custom">Personalizada...</option>
             </select>
+            <input type="text" id="metric-unit" placeholder="Escribe la unidad" value="vasos"
+              class="hidden w-full mt-2 bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white text-xs" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Tipo</label>
+            <select id="metric-mode" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-2.5 py-2.5 text-white text-xs">
+              <option value="min">≥ Mín.</option>
+              <option value="max">≤ Máx.</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Puntos</label>
+            <input type="number" id="metric-points" min="1" max="100" value="5" oninput="syncMetricTokensFromPoints(this.value)"
+              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-2.5 py-2.5 text-white text-xs font-semibold" />
           </div>
           <div>
             <label class="block text-xs text-gray-400 mb-1">Tokens</label>
-            <input type="number" id="habit-tokens" min="0" max="500" value="5"
-              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-xs font-semibold" />
+            <input type="number" id="metric-tokens" min="0" max="100" value="5"
+              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-2.5 py-2.5 text-amber-300 text-xs font-semibold" />
           </div>
         </div>
-
-        <div class="bg-gray-800/70 border border-gray-700/70 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
-          <span class="text-gray-400">Peso automático en la Rueda:</span>
-          <span id="habit-weight-preview" class="font-bold text-emerald-400">1 pt / vez</span>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Área de la Rueda</label>
+          <select id="metric-category" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-xs"></select>
         </div>
       </div>
-
       <div class="flex gap-2 pt-2">
-        <button id="habit-delete-btn" onclick="deleteCurrentHabit()" class="hidden px-4 py-2.5 rounded-xl bg-rose-600/20 border border-rose-500/40 text-rose-300 text-xs font-bold">
-          Eliminar
-        </button>
-        <button onclick="saveHabit()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-sm active:scale-95 transition">
-          Guardar Hábito
-        </button>
+        <button onclick="closeMetricModal()" class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-200 font-bold py-2.5 rounded-xl text-sm">Cancelar</button>
+        <button onclick="saveNewMetric()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-sm active:scale-95 transition">Crear Tarjeta</button>
       </div>
     </div>
   </div>
@@ -658,11 +662,43 @@
           } catch {}
         }
         if (!parsed.screenTime) parsed.screenTime = { goalHours: 12, todayHours: 0, validatedDate: null };
+        if (!parsed.dailyMetrics || !parsed.dailyMetrics.length) {
+          parsed.dailyMetrics = [
+            {
+              id: 'm_screen',
+              name: 'Tiempo en Pantalla',
+              emoji: '📱',
+              unit: 'h',
+              goal: parsed.screenTime.goalHours || 12,
+              todayValue: parsed.screenTime.todayHours || 0,
+              mode: 'max',
+              tokens: 10,
+              category: 'carrera',
+              validatedDate: parsed.screenTime.validatedDate || null
+            }
+          ];
+        }
         if (!parsed.sessionStart) parsed.sessionStart = getTodayKey();
         return parsed;
       } catch (e) {
         return getDefaultState();
       }
+    }
+
+    // Convierte los vértices de la Rueda en un camino cerrado suave (curva Bézier cuadrática)
+    function buildSmoothClosedPath(pts) {
+      if (!pts.length) return '';
+      const n = pts.length;
+      const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+      const firstMid = mid(pts[n - 1], pts[0]);
+      let d = `M ${firstMid.x.toFixed(1)},${firstMid.y.toFixed(1)}`;
+      for (let i = 0; i < n; i++) {
+        const curr = pts[i];
+        const next = pts[(i + 1) % n];
+        const m = mid(curr, next);
+        d += ` Q ${curr.x.toFixed(1)},${curr.y.toFixed(1)} ${m.x.toFixed(1)},${m.y.toFixed(1)}`;
+      }
+      return d + ' Z';
     }
 
     function updateBaseScoreInline(catId, val) {
@@ -682,15 +718,15 @@
       [25, 50, 75, 100].forEach(pct => {
         html += `<circle cx="${cx}" cy="${cy}" r="${(pct / 100) * maxR}" fill="none" stroke="#1f2937" stroke-width="1" />`;
       });
-      const points = [];
+      const pts = [];
       scores.forEach((c, i) => {
         const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
         html += `<line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(angle) * maxR}" y2="${cy + Math.sin(angle) * maxR}" stroke="#1f2937" stroke-width="1" />`;
         html += `<text x="${cx + Math.cos(angle) * (maxR + 28)}" y="${cy + Math.sin(angle) * (maxR + 24)}" fill="#d1d5db" font-size="11" font-weight="600" text-anchor="middle" dominant-baseline="middle">${c.name}</text>`;
         const vr = (c.score / 100) * maxR;
-        points.push(`${cx + Math.cos(angle) * vr},${cy + Math.sin(angle) * vr}`);
+        pts.push({ x: cx + Math.cos(angle) * vr, y: cy + Math.sin(angle) * vr });
       });
-      html += `<polygon points="${points.join(' ')}" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round" />`;
+      html += `<path d="${buildSmoothClosedPath(pts)}" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round" />`;
       scores.forEach((c, i) => {
         const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
         const vr = (c.score / 100) * maxR;
@@ -781,7 +817,7 @@
       });
 
       // Ejes y etiquetas
-      const points = [];
+      const pts = [];
       scores.forEach((c, i) => {
         const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
         const xEnd = cx + Math.cos(angle) * maxR;
@@ -793,10 +829,10 @@
         html += `<text x="${lx}" y="${ly}" fill="#d1d5db" font-size="11" font-weight="600" text-anchor="middle" dominant-baseline="middle">${c.name}</text>`;
 
         const vr = (c.score / 100) * maxR;
-        points.push(`${cx + Math.cos(angle) * vr},${cy + Math.sin(angle) * vr}`);
+        pts.push({ x: cx + Math.cos(angle) * vr, y: cy + Math.sin(angle) * vr });
       });
 
-      html += `<polygon points="${points.join(' ')}" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round" />`;
+      html += `<path d="${buildSmoothClosedPath(pts)}" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round" />`;
       scores.forEach((c, i) => {
         const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
         const vr = (c.score / 100) * maxR;
@@ -826,84 +862,256 @@
         `;
       }).join('');
 
-      renderScreenTimeCard();
+      renderMetricsList();
+      renderTodayActivityByArea();
     }
 
-    // ================= TARJETA TIEMPO EN PANTALLA =================
-    function renderScreenTimeCard() {
-      const st = state.screenTime || { goalHours: 12, todayHours: 0, validatedDate: null };
-      const goalEl = document.getElementById('screen-goal-input');
-      const actualEl = document.getElementById('screen-actual-input');
-      if (document.activeElement !== goalEl) goalEl.value = st.goalHours || 12;
-      if (document.activeElement !== actualEl) actualEl.value = st.todayHours > 0 ? st.todayHours : '';
+    // ================= ACTIVIDAD DE HOY AGRUPADA POR ÁREA =================
+    function renderTodayActivityByArea() {
+      const container = document.getElementById('today-activity-by-area');
+      const badge = document.getElementById('today-summary-badge');
+      if (!container) return;
 
-      const pct = Math.min(100, Math.round(((st.todayHours || 0) / (st.goalHours || 12)) * 100));
-      const bar = document.getElementById('screen-progress-bar');
-      bar.style.width = `${pct}%`;
-      bar.className = `h-full rounded-full transition-all duration-300 ${(st.todayHours || 0) <= (st.goalHours || 12) ? 'bg-emerald-500' : 'bg-rose-500'}`;
-      document.getElementById('screen-progress-label').textContent = `${st.todayHours || 0}h / ${st.goalHours || 12}h`;
-
-      const badge = document.getElementById('screen-status-badge');
-      if (st.validatedDate === getTodayKey()) {
-        const ok = (st.todayHours || 0) <= (st.goalHours || 12);
-        badge.textContent = ok ? '¡Cumplida!' : 'Excedida';
-        badge.className = ok
-          ? 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300'
-          : 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300';
-      } else {
-        badge.textContent = 'Pendiente';
-        badge.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-gray-800 text-gray-400';
+      const today = getTodayKey();
+      const todayLogs = state.logs.filter(l => l.date === today);
+      const totalPts = todayLogs.reduce((sum, l) => sum + (l.impactDelta || 0), 0);
+      if (badge) {
+        badge.textContent = `${totalPts >= 0 ? '+' : ''}${totalPts} pts hoy`;
+        badge.className = `text-[11px] font-bold px-2.5 py-1 rounded-full ${totalPts > 0 ? 'bg-emerald-500/20 text-emerald-300' : totalPts < 0 ? 'bg-rose-500/20 text-rose-300' : 'bg-gray-800 text-gray-300'}`;
       }
+
+      if (todayLogs.length === 0) {
+        container.innerHTML = `<p class="text-xs text-gray-500 text-center py-4">Aún no hay registros hoy. Marca un hábito o valida una tarjeta.</p>`;
+        return;
+      }
+
+      const grouped = {};
+      todayLogs.forEach(l => {
+        const key = l.category || 'salud';
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(l);
+      });
+
+      container.innerHTML = Object.entries(grouped).map(([catId, items]) => {
+        const cat = CATEGORIES.find(c => c.id === catId) || { name: catId, color: '#9ca3af' };
+        const areaPts = items.reduce((s, x) => s + (x.impactDelta || 0), 0);
+        const rows = items.map(l => {
+          const isNeg = (l.impactDelta || 0) < 0 || l.role === 'freno';
+          const ptSign = (l.impactDelta || 0) >= 0 ? '+' : '';
+          const tkSign = (l.tokenDelta || 0) >= 0 ? '+' : '';
+          return `
+            <div class="flex items-center justify-between gap-2 text-xs py-1.5 border-t border-gray-800/80">
+              <div class="min-w-0">
+                <span class="font-medium ${isNeg ? 'text-rose-200' : 'text-gray-100'} truncate block">${l.label}</span>
+                <span class="text-[10px] text-gray-500">${l.time || ''}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 text-[11px] font-bold tabular-nums">
+                <span class="${isNeg ? 'text-rose-400' : 'text-emerald-400'}">${ptSign}${l.impactDelta || 0} pts</span>
+                <span class="${(l.tokenDelta || 0) < 0 ? 'text-rose-300' : 'text-amber-300'}">${tkSign}${l.tokenDelta || 0} 🪙</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-gray-800/50 border border-gray-700/60 rounded-xl p-3 space-y-1">
+            <div class="flex items-center justify-between mb-1">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full" style="background:${cat.color}"></span>
+                <span class="text-xs font-bold text-white">${cat.name}</span>
+              </div>
+              <span class="text-[11px] font-bold ${areaPts >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${areaPts >= 0 ? '+' : ''}${areaPts} pts</span>
+            </div>
+            ${rows}
+          </div>
+        `;
+      }).join('');
     }
 
-    function saveScreenGoal() {
-      const val = Math.max(1, Math.min(24, parseFloat(document.getElementById('screen-goal-input').value) || 12));
-      if (!state.screenTime) state.screenTime = { goalHours: 12, todayHours: 0, validatedDate: null };
-      state.screenTime.goalHours = val;
-      saveState();
-      renderScreenTimeCard();
-    }
-
-    function validateScreenTime() {
-      const goal = Math.max(1, Math.min(24, parseFloat(document.getElementById('screen-goal-input').value) || 12));
-      const actual = parseFloat(document.getElementById('screen-actual-input').value);
-      if (isNaN(actual) || actual < 0) {
-        showToast('Ingresa las horas de pantalla de hoy');
+    // ================= TARJETAS DE METAS DIARIAS PERSONALIZABLES =================
+    function renderMetricsList() {
+      const container = document.getElementById('metrics-list');
+      if (!container) return;
+      const metrics = state.dailyMetrics || [];
+      if (metrics.length === 0) {
+        container.innerHTML = `<div class="bg-gray-900/60 border border-gray-800 rounded-2xl p-5 text-center text-xs text-gray-400">No tienes tarjetas de metas diarias. Toca <strong>+ Tarjeta</strong> para agregar una.</div>`;
         return;
       }
       const today = getTodayKey();
-      state.screenTime = { goalHours: goal, todayHours: actual, validatedDate: today };
+      container.innerHTML = metrics.map(m => {
+        const val = m.todayValue || 0;
+        const goal = m.goal || 1;
+        const pct = Math.min(100, Math.round((val / goal) * 100));
+        const ok = m.mode === 'max' ? val <= goal : val >= goal;
+        const validated = m.validatedDate === today;
+        const cat = CATEGORIES.find(c => c.id === m.category) || CATEGORIES[0];
+        const pts = m.points ?? m.tokens ?? 5;
+        const tks = m.tokens ?? pts;
+        const badge = validated
+          ? (ok
+              ? `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">¡Cumplida!</span>`
+              : `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300">${m.mode === 'max' ? 'Excedida' : 'Pendiente'}</span>`)
+          : `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-gray-800 text-gray-400">Pendiente</span>`;
 
-      if (actual <= goal) {
-        state.tokens += 10;
-        state.logs.unshift({
-          id: 'scr_' + Date.now(),
-          date: today,
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          habitId: null,
-          label: `Meta pantalla cumplida (${actual}h / ${goal}h)`,
-          category: 'carrera',
-          role: 'primordial',
-          impactDelta: 2,
-          tokenDelta: 10
-        });
-        showToast(`¡Meta cumplida! +10 🪙`);
+        return `
+          <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 shadow-xl space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-base">${m.emoji || '🎯'}</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h4 class="text-sm font-bold text-white truncate">${m.name}</h4>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border border-gray-700" style="color:${cat.color}">${cat.name}</span>
+                  </div>
+                  <p class="text-[10px] text-gray-400">${m.mode === 'max' ? 'Máximo' : 'Mínimo'} diario · +${pts} pts · +${tks} 🪙</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${badge}
+                <button onclick="deleteMetric('${m.id}')" title="Eliminar tarjeta" class="text-gray-500 hover:text-rose-400 px-1 text-xs">🗑</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block text-gray-400 mb-1">Meta (${m.unit})</label>
+                <input type="number" step="any" min="0.1" value="${goal}" onchange="updateMetricGoal('${m.id}', this.value)"
+                  class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white font-semibold" />
+              </div>
+              <div>
+                <label class="block text-gray-400 mb-1">Hoy (${m.unit})</label>
+                <input type="number" step="any" min="0" value="${val > 0 ? val : ''}" placeholder="0" id="metric-input-${m.id}"
+                  class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white font-semibold" />
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-gray-400">Progreso</span>
+                <span class="font-bold text-gray-200 tabular-nums">${val}${m.unit} / ${goal}${m.unit}</span>
+              </div>
+              <div class="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300 ${ok ? 'bg-emerald-500' : 'bg-amber-500'}" style="width:${pct}%"></div>
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button onclick="validateMetric('${m.id}')"
+                class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-xl active:scale-95 transition">
+                Validar (+${pts} pts · +${tks} 🪙)
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onMetricUnitPresetChange() {
+      const sel = document.getElementById('metric-unit-preset').value;
+      const customInput = document.getElementById('metric-unit');
+      if (sel === 'custom') {
+        customInput.classList.remove('hidden');
+        customInput.value = '';
+        customInput.focus();
       } else {
-        const pen = document.getElementById('screen-penalize-checkbox').checked;
+        customInput.classList.add('hidden');
+        customInput.value = sel;
+      }
+    }
+
+    function syncMetricTokensFromPoints(val) {
+      document.getElementById('metric-tokens').value = Math.max(0, parseInt(val, 10) || 0);
+    }
+
+    function openMetricModal() {
+      const catSel = document.getElementById('metric-category');
+      catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      document.getElementById('metric-name').value = '';
+      document.getElementById('metric-emoji').value = '💧';
+      document.getElementById('metric-goal').value = 8;
+      document.getElementById('metric-unit-preset').value = 'vasos';
+      document.getElementById('metric-unit').value = 'vasos';
+      document.getElementById('metric-unit').classList.add('hidden');
+      document.getElementById('metric-mode').value = 'min';
+      document.getElementById('metric-points').value = 5;
+      document.getElementById('metric-tokens').value = 5;
+      document.getElementById('metric-modal').classList.remove('hidden');
+    }
+
+    function closeMetricModal() {
+      document.getElementById('metric-modal').classList.add('hidden');
+    }
+
+    function saveNewMetric() {
+      const name = document.getElementById('metric-name').value.trim();
+      if (!name) { showToast('Escribe un nombre para la tarjeta'); return; }
+      const preset = document.getElementById('metric-unit-preset').value;
+      const unit = (preset === 'custom' ? document.getElementById('metric-unit').value.trim() : preset) || '';
+      const points = Math.max(1, parseInt(document.getElementById('metric-points').value, 10) || 5);
+      const tokens = Math.max(0, parseInt(document.getElementById('metric-tokens').value, 10) || 0);
+      const metric = {
+        id: 'm_' + Date.now(),
+        name,
+        emoji: document.getElementById('metric-emoji').value.trim() || '🎯',
+        unit,
+        goal: Math.max(0.1, parseFloat(document.getElementById('metric-goal').value) || 1),
+        todayValue: 0,
+        mode: document.getElementById('metric-mode').value,
+        points,
+        tokens,
+        category: document.getElementById('metric-category').value,
+        validatedDate: null
+      };
+      if (!state.dailyMetrics) state.dailyMetrics = [];
+      state.dailyMetrics.push(metric);
+      saveState();
+      closeMetricModal();
+      renderMetricsList();
+      showToast('Tarjeta agregada');
+    }
+
+    function updateMetricGoal(id, val) {
+      const m = (state.dailyMetrics || []).find(x => x.id === id);
+      if (!m) return;
+      m.goal = Math.max(0.1, parseFloat(val) || 1);
+      saveState();
+      renderMetricsList();
+    }
+
+    function deleteMetric(id) {
+      state.dailyMetrics = (state.dailyMetrics || []).filter(x => x.id !== id);
+      saveState();
+      renderMetricsList();
+      showToast('Tarjeta eliminada');
+    }
+
+    function validateMetric(id) {
+      const m = (state.dailyMetrics || []).find(x => x.id === id);
+      if (!m) return;
+      const input = document.getElementById(`metric-input-${id}`);
+      const val = parseFloat(input.value);
+      if (isNaN(val) || val < 0) { showToast('Ingresa el valor de hoy'); return; }
+      m.todayValue = val;
+      m.validatedDate = getTodayKey();
+      const ok = m.mode === 'max' ? val <= m.goal : val >= m.goal;
+      const pts = m.points ?? m.tokens ?? 5;
+      const tks = m.tokens ?? pts;
+      if (ok) {
+        state.tokens += tks;
         state.logs.unshift({
-          id: 'scr_' + Date.now(),
-          date: today,
+          id: 'met_' + Date.now(),
+          date: getTodayKey(),
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           habitId: null,
-          label: `Pantalla excedida (${actual}h / ${goal}h)`,
-          category: 'carrera',
-          role: 'freno',
-          impactDelta: pen ? -2 : 0,
-          tokenDelta: 0
+          label: `${m.emoji} ${m.name} (${val}${m.unit} / ${m.goal}${m.unit})`,
+          category: m.category,
+          role: 'secundario',
+          impactDelta: pts,
+          tokenDelta: tks
         });
-        showToast(pen ? 'Te pasaste de la meta de pantalla' : 'Registrado sin penalización');
+        showToast(`¡Meta cumplida! +${pts} pts · +${tks} 🪙`);
+      } else {
+        showToast('Valor registrado para hoy');
       }
       saveState();
+      document.getElementById('token-count').textContent = state.tokens;
       renderWheel();
     }
 
@@ -931,10 +1139,10 @@
         const cat = CATEGORIES.find(c => c.id === h.category) || CATEGORIES[0];
         const freq = FREQUENCY_META[h.frequency] || FREQUENCY_META.diario;
         const doneToday = state.logs.filter(l => l.habitId === h.id && l.date === today).length;
-        const roleBadge = h.role === 'primordial'
+            const roleBadge = h.role === 'primordial'
           ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">★ Primordial</span>'
           : h.role === 'freno'
-            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300">⚠ Freno</span>'
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300">⚠ Freno (resta)</span>'
             : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300">✦ Secundario</span>';
 
         return `
@@ -949,9 +1157,9 @@
                 <span>·</span>
                 <span>${freq.label}</span>
                 <span>·</span>
-                <span class="font-semibold text-gray-300">${h.weight || freq.weight} pts</span>
+                <span class="font-semibold ${h.role === 'freno' ? 'text-rose-300' : 'text-gray-300'}">${h.role === 'freno' ? '-' : '+'}${h.weight || freq.weight} pts</span>
                 <span>·</span>
-                <span class="text-amber-300 font-semibold">${h.role === 'freno' ? '-' : '+'}${h.tokens} 🪙</span>
+                <span class="${h.role === 'freno' ? 'text-rose-300' : 'text-amber-300'} font-semibold">${h.role === 'freno' ? '-' : '+'}${h.tokens} 🪙</span>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -972,9 +1180,27 @@
     function logHabit(habitId) {
       const h = state.habits.find(x => x.id === habitId);
       if (!h) return;
-      const weight = h.weight || (FREQUENCY_META[h.frequency]?.weight ?? 1);
+      const baseWeight = h.weight || (FREQUENCY_META[h.frequency]?.weight ?? 1);
       const isFreno = h.role === 'freno';
-      const impactDelta = isFreno ? -weight : weight;
+
+      // Multiplicador por recaída para Frenos (tope ×3)
+      let mult = 1;
+      let daysSince = null;
+      if (isFreno) {
+        const lastLog = state.logs.find(l => l.habitId === h.id);
+        if (lastLog && lastLog.date) {
+          const prev = new Date(lastLog.date + 'T00:00:00');
+          const curr = new Date(getTodayKey() + 'T00:00:00');
+          daysSince = Math.max(0, Math.round((curr - prev) / (1000 * 60 * 60 * 24)));
+          if (daysSince < 7) mult = 3;
+          else if (daysSince <= 14) mult = 2;
+          else if (daysSince <= 30) mult = 1.5;
+          else mult = 1;
+        }
+      }
+
+      const finalWeight = Math.round(baseWeight * mult);
+      const impactDelta = isFreno ? -finalWeight : finalWeight;
       const tokenDelta = isFreno ? -(h.tokens || 0) : (h.tokens || 0);
 
       state.tokens = Math.max(0, state.tokens + tokenDelta);
@@ -992,7 +1218,12 @@
       saveState();
       document.getElementById('token-count').textContent = state.tokens;
       renderHabits();
-      showToast(isFreno ? `Freno registrado: ${h.name}` : `¡Bien! +${h.tokens} 🪙`);
+      renderWheel();
+      const catName = (CATEGORIES.find(c => c.id === h.category) || {}).name || h.category;
+      showToast(isFreno
+        ? `Freno: -${finalWeight} pts en ${catName}${mult > 1 ? ` (×${mult} recaída)` : ''} · -${h.tokens || 0} 🪙`
+        : `¡Bien! +${finalWeight} pts en ${catName} · +${h.tokens || 0} 🪙`
+      );
     }
 
     // ================= MODAL HÁBITO =================
@@ -1043,6 +1274,8 @@
       const cat = document.getElementById('habit-category').value;
       const editId = document.getElementById('habit-edit-id').value;
       const warn = document.getElementById('primordial-warning');
+      const frenoExplain = document.getElementById('freno-explain');
+      if (frenoExplain) frenoExplain.classList.toggle('hidden', role !== 'freno');
       if (role !== 'primordial') {
         warn.classList.add('hidden');
         return;
