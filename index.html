@@ -92,6 +92,48 @@
 
       <!-- Lista de Áreas -->
       <div id="areas-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+      <!-- Tarjeta de Meta de Tiempo en Pantalla (Restaurada y customizable) -->
+      <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 shadow-xl space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold flex items-center gap-1.5"><span>📱</span> Meta de Tiempo en Pantalla</h3>
+            <p class="text-[11px] text-gray-400">Personaliza tu meta diaria y valida tu uso de hoy.</p>
+          </div>
+          <span id="screen-status-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-gray-800 text-gray-400">Pendiente</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block text-gray-400 mb-1">Meta diaria (horas)</label>
+            <input type="number" id="screen-goal-input" step="0.5" min="1" max="24" onchange="saveScreenGoal()"
+              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white font-semibold" />
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">Horas hoy (teléfono)</label>
+            <input type="number" id="screen-actual-input" step="0.1" min="0" max="24" placeholder="Ej. 6.5"
+              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white font-semibold" />
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-gray-400">Uso vs. Meta</span>
+            <span id="screen-progress-label" class="font-bold text-gray-200 tabular-nums">0h / 12h</span>
+          </div>
+          <div class="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden">
+            <div id="screen-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 text-[11px] text-gray-400 cursor-pointer">
+            <input type="checkbox" id="screen-penalize-checkbox" checked class="w-3.5 h-3.5 accent-rose-500 rounded" />
+            <span>Restar si me paso</span>
+          </label>
+          <button onclick="validateScreenTime()"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-xl active:scale-95 transition">
+            Validar (+10 🪙)
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== TAB 2: HÁBITOS ==================== -->
@@ -291,6 +333,15 @@
             </div>
           </div>
           <p id="session-start-info" class="text-[11px] text-gray-400"></p>
+        </div>
+
+        <!-- Sliders de punto de partida (Restaurados) -->
+        <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 space-y-3">
+          <div>
+            <h3 class="text-sm font-bold">Punto de Partida (Base) de la Rueda</h3>
+            <p class="text-[11px] text-gray-400">Ajusta con los sliders dónde arranca cada área.</p>
+          </div>
+          <div id="base-sliders-list" class="space-y-3"></div>
         </div>
 
         <div class="bg-rose-950/30 border border-rose-500/30 rounded-2xl p-4 space-y-3">
@@ -520,6 +571,15 @@
             const migrated = {
               ...getDefaultState(),
               ...legacy,
+              baseScores: legacy.scores ? {
+                salud: legacy.scores['Salud y Nutrición'] ?? 50,
+                finanzas: legacy.scores['Finanzas'] ?? 50,
+                carrera: legacy.scores['Productividad y Enfoque'] ?? 50,
+                relaciones: legacy.scores['Relaciones'] ?? 50,
+                crecimiento: legacy.scores['Crecimiento'] ?? 50,
+                entorno: legacy.scores['Entorno / Hogar'] ?? 50
+              } : getDefaultState().baseScores,
+              screenTime: legacy.screenTime || { goalHours: 12, todayHours: 0, validatedDate: null },
               logs: migratedLogs,
               habits: (legacy.habits && legacy.habits.length) ? legacy.habits : getDefaultState().habits
             };
@@ -532,6 +592,7 @@
         if (!parsed.habits) parsed.habits = [];
         if (!parsed.logs) parsed.logs = [];
         if (!parsed.baseScores) parsed.baseScores = getDefaultState().baseScores;
+        if (!parsed.screenTime) parsed.screenTime = { goalHours: 12, todayHours: 0, validatedDate: null };
         if (!parsed.sessionStart) parsed.sessionStart = getTodayKey();
         return parsed;
       } catch {
@@ -667,6 +728,86 @@
           </div>
         `;
       }).join('');
+
+      renderScreenTimeCard();
+    }
+
+    // ================= TARJETA TIEMPO EN PANTALLA =================
+    function renderScreenTimeCard() {
+      const st = state.screenTime || { goalHours: 12, todayHours: 0, validatedDate: null };
+      const goalEl = document.getElementById('screen-goal-input');
+      const actualEl = document.getElementById('screen-actual-input');
+      if (document.activeElement !== goalEl) goalEl.value = st.goalHours || 12;
+      if (document.activeElement !== actualEl) actualEl.value = st.todayHours > 0 ? st.todayHours : '';
+
+      const pct = Math.min(100, Math.round(((st.todayHours || 0) / (st.goalHours || 12)) * 100));
+      const bar = document.getElementById('screen-progress-bar');
+      bar.style.width = `${pct}%`;
+      bar.className = `h-full rounded-full transition-all duration-300 ${(st.todayHours || 0) <= (st.goalHours || 12) ? 'bg-emerald-500' : 'bg-rose-500'}`;
+      document.getElementById('screen-progress-label').textContent = `${st.todayHours || 0}h / ${st.goalHours || 12}h`;
+
+      const badge = document.getElementById('screen-status-badge');
+      if (st.validatedDate === getTodayKey()) {
+        const ok = (st.todayHours || 0) <= (st.goalHours || 12);
+        badge.textContent = ok ? '¡Cumplida!' : 'Excedida';
+        badge.className = ok
+          ? 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300'
+          : 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300';
+      } else {
+        badge.textContent = 'Pendiente';
+        badge.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-gray-800 text-gray-400';
+      }
+    }
+
+    function saveScreenGoal() {
+      const val = Math.max(1, Math.min(24, parseFloat(document.getElementById('screen-goal-input').value) || 12));
+      if (!state.screenTime) state.screenTime = { goalHours: 12, todayHours: 0, validatedDate: null };
+      state.screenTime.goalHours = val;
+      saveState();
+      renderScreenTimeCard();
+    }
+
+    function validateScreenTime() {
+      const goal = Math.max(1, Math.min(24, parseFloat(document.getElementById('screen-goal-input').value) || 12));
+      const actual = parseFloat(document.getElementById('screen-actual-input').value);
+      if (isNaN(actual) || actual < 0) {
+        showToast('Ingresa las horas de pantalla de hoy');
+        return;
+      }
+      const today = getTodayKey();
+      state.screenTime = { goalHours: goal, todayHours: actual, validatedDate: today };
+
+      if (actual <= goal) {
+        state.tokens += 10;
+        state.logs.unshift({
+          id: 'scr_' + Date.now(),
+          date: today,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          habitId: null,
+          label: `Meta pantalla cumplida (${actual}h / ${goal}h)`,
+          category: 'carrera',
+          role: 'primordial',
+          impactDelta: 2,
+          tokenDelta: 10
+        });
+        showToast(`¡Meta cumplida! +10 🪙`);
+      } else {
+        const pen = document.getElementById('screen-penalize-checkbox').checked;
+        state.logs.unshift({
+          id: 'scr_' + Date.now(),
+          date: today,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          habitId: null,
+          label: `Pantalla excedida (${actual}h / ${goal}h)`,
+          category: 'carrera',
+          role: 'freno',
+          impactDelta: pen ? -2 : 0,
+          tokenDelta: 0
+        });
+        showToast(pen ? 'Te pasaste de la meta de pantalla' : 'Registrado sin penalización');
+      }
+      saveState();
+      renderWheel();
     }
 
     // ================= RENDER HÁBITOS =================
@@ -872,7 +1013,36 @@
       document.getElementById('stat-logs').textContent = state.logs.length;
       document.getElementById('stat-tokens').textContent = state.tokens;
       document.getElementById('session-start-info').textContent = `Sesión iniciada el ${state.sessionStart}`;
+      renderBaseSliders();
       renderHistory();
+    }
+
+    function renderBaseSliders() {
+      const container = document.getElementById('base-sliders-list');
+      if (!container) return;
+      container.innerHTML = CATEGORIES.map(c => {
+        const val = state.baseScores[c.id] ?? 50;
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="font-semibold" style="color:${c.color}">${c.name}</span>
+              <span id="base-val-${c.id}" class="font-bold text-white tabular-nums">${val}%</span>
+            </div>
+            <input type="range" min="0" max="100" value="${val}"
+              oninput="updateBaseScore('${c.id}', this.value)"
+              class="w-full accent-emerald-500 cursor-pointer" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateBaseScore(catId, val) {
+      const num = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+      state.baseScores[catId] = num;
+      const lbl = document.getElementById(`base-val-${catId}`);
+      if (lbl) lbl.textContent = `${num}%`;
+      saveState();
+      renderWheel();
     }
 
     function renderHistory() {
