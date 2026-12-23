@@ -91,7 +91,16 @@
       </div>
 
       <!-- Lista de Áreas -->
-      <div id="areas-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <details class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 shadow-xl group">
+        <summary class="list-none cursor-pointer flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-white">Áreas y Punto de Partida</h3>
+            <p class="text-[11px] text-gray-400">Despliega para ver y ajustar los sliders de las 6 áreas</p>
+          </div>
+          <span class="text-xs text-gray-400 transition-transform group-open:rotate-180">▼</span>
+        </summary>
+        <div id="areas-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 pt-3 border-t border-gray-800"></div>
+      </details>
 
       <!-- Tarjeta de Meta de Tiempo en Pantalla (Restaurada y customizable) -->
       <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 shadow-xl space-y-3">
@@ -236,6 +245,41 @@
         <p class="text-[11px] text-gray-500">
           Al completar el último módulo de enfoque del último bloque, la sesión finaliza automáticamente (sin descanso sobrante).
         </p>
+      </div>
+
+      <!-- Audio Ambiental (Ruido blanco / Lluvia) y Pantalla Encendida (Wake Lock) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 space-y-3">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">🎧 Audio Ambiental</h3>
+            <p class="text-[11px] text-gray-500">Sintetizado al instante en tu navegador.</p>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-sound="none" onclick="startAmbientSound('none')" class="sound-btn py-2 rounded-xl text-xs font-semibold border transition bg-emerald-500/20 border-emerald-500 text-emerald-300">Ninguno</button>
+            <button data-sound="rain" onclick="startAmbientSound('rain')" class="sound-btn py-2 rounded-xl text-xs font-semibold border transition bg-gray-800 border-gray-700 text-gray-300">🌧️ Lluvia</button>
+            <button data-sound="brown" onclick="startAmbientSound('brown')" class="sound-btn py-2 rounded-xl text-xs font-semibold border transition bg-gray-800 border-gray-700 text-gray-300">🌊 Ruido</button>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] text-gray-400 mb-1">
+              <span>Volumen</span>
+              <span id="ambient-vol-label">40%</span>
+            </div>
+            <input id="ambient-volume" type="range" min="0" max="100" value="40" oninput="updateAmbientVolume(this.value)" class="w-full accent-emerald-500 cursor-pointer" />
+          </div>
+        </div>
+
+        <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">🔆 Pantalla Encendida</h3>
+              <p class="text-[11px] text-gray-500">Evita que el teléfono se apague en sesiones largas.</p>
+            </div>
+            <button id="btn-wakelock" onclick="toggleWakeLock()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gray-800 border border-gray-700 text-gray-300 transition shrink-0">
+              OFF
+            </button>
+          </div>
+          <p id="wakelock-status" class="text-[11px] text-gray-500">Estado: Inactivo</p>
+        </div>
       </div>
     </section>
 
@@ -748,39 +792,37 @@
         const ly = cy + Math.sin(angle) * (maxR + 24);
         html += `<text x="${lx}" y="${ly}" fill="#d1d5db" font-size="11" font-weight="600" text-anchor="middle" dominant-baseline="middle">${c.name}</text>`;
 
-      // Tarjetas de áreas desplegables con slider directo
+        const vr = (c.score / 100) * maxR;
+        points.push(`${cx + Math.cos(angle) * vr},${cy + Math.sin(angle) * vr}`);
+      });
+
+      html += `<polygon points="${points.join(' ')}" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round" />`;
+      scores.forEach((c, i) => {
+        const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
+        const vr = (c.score / 100) * maxR;
+        html += `<circle cx="${cx + Math.cos(angle) * vr}" cy="${cy + Math.sin(angle) * vr}" r="4.5" fill="${c.color}" stroke="#0b0f19" stroke-width="1.5" />`;
+      });
+      svg.innerHTML = html;
+
+      // Tarjetas de áreas dentro del desplegable único
       const list = document.getElementById('areas-list');
       list.innerHTML = scores.map(c => {
         const hasPrimordial = state.habits.some(h => h.category === c.id && h.role === 'primordial');
         const baseVal = state.baseScores[c.id] ?? 50;
         return `
-          <details class="bg-gray-900/90 border border-gray-800 rounded-2xl p-3.5 group">
-            <summary class="list-none cursor-pointer flex flex-col gap-2">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full" style="background:${c.color}"></span>
-                  <span class="text-xs font-bold">${c.name}</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-extrabold text-white tabular-nums">${c.score}%</span>
-                  <span class="text-[10px] text-gray-500 transition-transform group-open:rotate-180">▼</span>
-                </div>
+          <div class="bg-gray-800/60 border border-gray-700/60 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${c.color}"></span>
+                <span class="text-xs font-bold">${c.name}</span>
               </div>
-              <div class="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
-                <div class="h-full rounded-full transition-all duration-300" style="width:${c.score}%; background:${c.color}"></div>
-              </div>
-            </summary>
-            <div class="mt-3 pt-3 border-t border-gray-800 space-y-2">
-              <div class="flex justify-between text-[11px]">
-                <span class="text-gray-400">Punto de partida (base):</span>
-                <span id="card-base-val-${c.id}" class="font-bold text-white tabular-nums">${baseVal}%</span>
-              </div>
-              <input type="range" min="0" max="100" value="${baseVal}"
-                oninput="updateBaseScoreInline('${c.id}', this.value)"
-                class="w-full accent-emerald-500 cursor-pointer" />
-              ${!hasPrimordial ? `<p class="text-[10px] text-amber-300/80">Sin primordial: agrega 1 para medir con precisión.</p>` : `<p class="text-[10px] text-emerald-400/80">Área con hábito primordial activo.</p>`}
+              <span id="card-base-val-${c.id}" class="text-xs font-extrabold text-white tabular-nums">${baseVal}%</span>
             </div>
-          </details>
+            <input type="range" min="0" max="100" value="${baseVal}"
+              oninput="updateBaseScoreInline('${c.id}', this.value)"
+              class="w-full accent-emerald-500 cursor-pointer" />
+            ${!hasPrimordial ? `<p class="text-[10px] text-amber-300/80">Sin primordial: agrega 1 para medir con precisión.</p>` : ''}
+          </div>
         `;
       }).join('');
 
@@ -1401,16 +1443,111 @@
       renderPomo();
     }
 
-    function resetPomodoro() {
-      clearInterval(pomoInterval);
-      pomo.block = 1;
-      pomo.cycle = 1;
-      pomo.phase = 'focus';
-      pomo.remSec = pomo.focusMin * 60;
-      pomo.running = false;
-      pomo.endTime = null;
-      savePomo();
-      renderPomo();
+    // ================= AUDIO AMBIENTAL (LLUVIA / RUIDO) =================
+    let ambientCtx = null;
+    let ambientSource = null;
+    let ambientGain = null;
+    let currentSound = 'none';
+
+    function startAmbientSound(type) {
+      if (ambientSource) {
+        try { ambientSource.stop(); } catch (e) {}
+        ambientSource = null;
+      }
+      currentSound = type;
+      document.querySelectorAll('.sound-btn').forEach(btn => {
+        const active = btn.dataset.sound === type;
+        btn.className = active
+          ? 'sound-btn py-2 rounded-xl text-xs font-bold border transition bg-emerald-500/20 border-emerald-500 text-emerald-300'
+          : 'sound-btn py-2 rounded-xl text-xs font-semibold border transition bg-gray-800 border-gray-700 text-gray-300';
+      });
+      if (type === 'none') return;
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!ambientCtx) ambientCtx = new AudioCtx();
+        if (ambientCtx.state === 'suspended') ambientCtx.resume();
+
+        const bufferSize = ambientCtx.sampleRate * 2;
+        const buffer = ambientCtx.createBuffer(1, bufferSize, ambientCtx.sampleRate);
+        const output = buffer.getChannelData(0);
+
+        if (type === 'rain') {
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.05;
+            b6 = white * 0.115926;
+          }
+        } else {
+          let lastOut = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            output[i] = (lastOut + (0.02 * white)) / 1.02;
+            lastOut = output[i];
+            output[i] *= 0.28;
+          }
+        }
+
+        ambientSource = ambientCtx.createBufferSource();
+        ambientSource.buffer = buffer;
+        ambientSource.loop = true;
+
+        ambientGain = ambientCtx.createGain();
+        const vol = (parseInt(document.getElementById('ambient-volume').value, 10) || 40) / 100;
+        ambientGain.gain.value = vol * 0.6;
+
+        ambientSource.connect(ambientGain);
+        ambientGain.connect(ambientCtx.destination);
+        ambientSource.start();
+      } catch (e) {
+        showToast('No se pudo activar el audio ambiental');
+      }
+    }
+
+    function updateAmbientVolume(val) {
+      document.getElementById('ambient-vol-label').textContent = `${val}%`;
+      if (ambientGain) ambientGain.gain.value = (parseInt(val, 10) / 100) * 0.6;
+    }
+
+    // ================= PANTALLA ENCENDIDA (WAKE LOCK) =================
+    let wakeLock = null;
+    async function toggleWakeLock() {
+      const btn = document.getElementById('btn-wakelock');
+      const status = document.getElementById('wakelock-status');
+      if (!('wakeLock' in navigator)) {
+        status.textContent = 'Estado: Tu navegador no soporta Wake Lock.';
+        showToast('Tu navegador no soporta mantener la pantalla encendida');
+        return;
+      }
+      if (wakeLock) {
+        await wakeLock.release();
+        wakeLock = null;
+        btn.textContent = 'OFF';
+        btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-gray-800 border border-gray-700 text-gray-300 transition shrink-0';
+        status.textContent = 'Estado: Inactivo';
+      } else {
+        try {
+          wakeLock = await navigator.wakeLock.request('screen');
+          btn.textContent = 'ON';
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 border border-emerald-500 text-white transition shrink-0';
+          status.textContent = 'Estado: Pantalla activa mientras esta pestaña esté abierta.';
+          wakeLock.addEventListener('release', () => {
+            wakeLock = null;
+            btn.textContent = 'OFF';
+            btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-gray-800 border border-gray-700 text-gray-300 transition shrink-0';
+            status.textContent = 'Estado: Inactivo';
+          });
+        } catch (err) {
+          status.textContent = 'Estado: No se pudo activar el bloqueo.';
+        }
+      }
     }
 
     // ================= INICIALIZACIÓN =================
