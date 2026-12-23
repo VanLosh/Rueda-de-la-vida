@@ -461,6 +461,11 @@
     const CATEGORIES = [
       'Salud y Nutrición',
       'Productividad y Enfoque',
+      'Finanzas',
+      'Crecimiento',
+      'Relaciones',
+      'Entorno / Hogar'
+    ];
     function getTodayKey() {
       const now = new Date();
       const y = now.getFullYear();
@@ -587,26 +592,6 @@
     }
 
     let state = loadState();
-    // Migración única: mueve registros guardados anoche (>= 7:00 PM) con fecha UTC al día local anterior
-    if (!state.tzFix20261223) {
-      let moved = false;
-      (state.logs || []).forEach(l => {
-        if (l && l.date === '2026-12-23' && typeof l.time === 'string') {
-          const t = l.time.toLowerCase();
-          if (t.includes('p') && /(?:7|8|9|10|11):\d{2}/.test(t)) {
-            l.date = '2026-12-22';
-            moved = true;
-          }
-        }
-      });
-      state.tzFix20261223 = true;
-      if (moved) {
-        CATEGORIES.forEach(c => recalcScore(c));
-        saveState();
-      } else {
-        saveState();
-      }
-    }
     let currentHabitFilter = 'all';
     let radarChart = null;
 
