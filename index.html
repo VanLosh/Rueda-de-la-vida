@@ -445,6 +445,7 @@
   <script>
     // ================= CONFIGURACIÓN Y CONSTANTES =================
     const STORAGE_KEY = 'rueda_vida_state_v1';
+    const LEGACY_STORAGE_KEY = 'rueda_vida_os_v1';
     const POMO_KEY = 'rueda_vida_pomo_v1';
 
     const CATEGORIES = [
@@ -504,8 +505,29 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return getDefaultState();
+        let raw = localStorage.getItem(STORAGE_KEY);
+        // Si la clave nueva no tiene registros aún, migrar automáticamente desde la clave anterior
+        if (!raw) {
+          const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (legacyRaw) {
+            const legacy = JSON.parse(legacyRaw);
+            const migratedLogs = (legacy.logs || []).map(l => ({
+              ...l,
+              label: l.label || l.text || 'Registro',
+              tokenDelta: l.tokenDelta !== undefined ? l.tokenDelta : (l.tokensDelta || 0),
+              impactDelta: l.impactDelta !== undefined ? l.impactDelta : 0
+            }));
+            const migrated = {
+              ...getDefaultState(),
+              ...legacy,
+              logs: migratedLogs,
+              habits: (legacy.habits && legacy.habits.length) ? legacy.habits : getDefaultState().habits
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+            return migrated;
+          }
+          return getDefaultState();
+        }
         const parsed = JSON.parse(raw);
         if (!parsed.habits) parsed.habits = [];
         if (!parsed.logs) parsed.logs = [];
