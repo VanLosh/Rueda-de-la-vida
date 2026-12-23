@@ -35,10 +35,8 @@
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
     }
-    /* Hide scrollbar for clean mobile look */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    /* Custom Range Slider */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -77,7 +75,7 @@
     </div>
   </div>
 
-  <!-- TOP HEADER (Compact for mobile) -->
+  <!-- TOP HEADER -->
   <header class="sticky top-0 z-30 bg-bg/90 backdrop-blur-xl border-b border-zinc-800/80">
     <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
@@ -90,12 +88,14 @@
         </div>
       </div>
 
-      <!-- Tokens Badge & Backup Menu -->
       <div class="flex items-center gap-2">
         <div class="flex items-center gap-1.5 bg-emerald-500/15 border border-emerald-500/30 rounded-2xl px-3 py-1.5">
           <span class="text-emerald-400 text-xs">◆</span>
           <span id="header-tokens" class="text-sm font-black text-emerald-400 tabular-nums">0</span>
         </div>
+        <button id="btn-fullscreen" type="button" title="Pantalla completa" class="w-9 h-9 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300 hover:text-white active:scale-95 transition">
+          <span id="fullscreen-icon" class="text-sm leading-none">⛶</span>
+        </button>
         <button id="btn-export-backup" title="Descargar backup (.json)" class="w-9 h-9 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300 hover:text-white active:scale-95 transition">
           <span class="text-sm">💾</span>
         </button>
@@ -107,12 +107,11 @@
     </div>
   </header>
 
-  <!-- MAIN APP CONTAINER (Mobile-first max-w-lg centered) -->
+  <!-- MAIN APP CONTAINER -->
   <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-5 pb-28">
 
-    <!-- ==================== TAB 1: RUEDA (DASHBOARD) ==================== -->
+    <!-- ==================== TAB 1: RUEDA ==================== -->
     <section id="tab-dashboard" class="tab-panel space-y-5">
-      <!-- KPI Cards -->
       <div class="grid grid-cols-3 gap-2.5">
         <div class="bg-card border border-zinc-800/80 rounded-2xl p-3 text-center">
           <p class="text-[11px] text-zinc-400 font-medium">Tokens</p>
@@ -128,7 +127,6 @@
         </div>
       </div>
 
-      <!-- Wheel of Life Card -->
       <div class="bg-card border border-zinc-800/80 rounded-3xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-2">
           <div>
@@ -137,14 +135,12 @@
           </div>
           <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">90 días</span>
         </div>
-          <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">En vivo</span>
-        </div>
         <div class="relative w-full h-[270px] flex items-center justify-center">
           <canvas id="radarChart"></canvas>
         </div>
       </div>
 
-      <!-- Calibration Sliders (COLLAPSIBLE to prevent accidental touch while scrolling) -->
+      <!-- Calibration Sliders (COLLAPSIBLE) -->
       <div class="bg-card border border-zinc-800/80 rounded-3xl overflow-hidden">
         <button id="btn-toggle-sliders" type="button" class="w-full p-4 flex items-center justify-between text-left active:bg-zinc-800/40 transition">
           <div>
@@ -204,32 +200,30 @@
         </button>
       </div>
 
-      <!-- Filter Pills -->
       <div class="flex gap-2">
         <button data-filter="all" class="habit-filter-btn flex-1 py-2 rounded-2xl text-xs font-bold bg-white text-zinc-950 transition">Todos</button>
         <button data-filter="positive" class="habit-filter-btn flex-1 py-2 rounded-2xl text-xs font-bold bg-card border border-zinc-800 text-emerald-400 transition">Positivos (+)</button>
         <button data-filter="negative" class="habit-filter-btn flex-1 py-2 rounded-2xl text-xs font-bold bg-card border border-zinc-800 text-rose-400 transition">Frenos (-)</button>
       </div>
 
-      <!-- Habits List -->
       <div id="habits-container" class="space-y-5"></div>
     </section>
 
     <!-- ==================== TAB 3: POMODORO ==================== -->
     <section id="tab-focus" class="tab-panel hidden space-y-5">
-      <!-- Dedicated Focus Timer Screen -->
       <div class="bg-card border border-zinc-800/80 rounded-3xl p-6 text-center shadow-2xl">
-        <div id="timer-mode-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 mb-6">
-          <span>🔥</span> Bloque de Enfoque
+        <div id="timer-mode-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 mb-4">
+          <span>🔥</span> Módulo de Enfoque
         </div>
+        <div id="timer-cycle-label" class="text-xs font-bold text-zinc-400 mb-2">Bloque 1/2 · Ciclo 1/2</div>
 
         <!-- GIANT CLOCK -->
-        <div id="timer-display" class="text-[76px] sm:text-[88px] font-black leading-none tracking-tight tabular-nums text-white my-4 select-none">
+        <div id="timer-display" class="text-[76px] sm:text-[88px] font-black leading-none tracking-tight tabular-nums text-white my-3 select-none">
           25:00
         </div>
 
         <!-- Quick Presets -->
-        <div class="grid grid-cols-3 gap-2 my-6">
+        <div class="grid grid-cols-3 gap-2 my-5">
           <button data-work="25" data-break="5" data-reward="5" class="preset-btn py-2.5 rounded-2xl text-xs font-bold bg-bg border border-zinc-800 text-zinc-200 active:scale-95 transition">
             25 / 5<span class="block text-[10px] text-emerald-400 font-semibold">+5 tk</span>
           </button>
@@ -249,25 +243,44 @@
           <button id="btn-timer-reset" class="px-5 py-4 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-sm transition">
             ↺
           </button>
-          <button id="btn-timer-skip" class="px-5 py-4 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold text-sm transition" title="Cambiar a descanso/enfoque">
+          <button id="btn-timer-skip" class="px-5 py-4 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold text-sm transition" title="Siguiente módulo">
             ⏭
           </button>
         </div>
 
-        <!-- Custom Inputs -->
+        <!-- Módulos / Ciclos / Bloques -->
         <div class="pt-4 border-t border-zinc-800/80 grid grid-cols-3 gap-2 text-left">
           <div class="bg-bg border border-zinc-800 rounded-2xl p-2.5">
-            <label class="block text-[10px] text-zinc-400">Enfoque</label>
-            <input id="pomo-work-input" type="number" min="1" max="180" value="25" class="w-full bg-transparent text-sm font-bold text-white focus:outline-none" />
+            <label class="block text-[10px] text-zinc-400">Enfoque (min)</label>
+            <input id="pomo-work-input" type="number" min="1" max="180" value="45" class="w-full bg-transparent text-sm font-bold text-white focus:outline-none" />
           </div>
           <div class="bg-bg border border-zinc-800 rounded-2xl p-2.5">
-            <label class="block text-[10px] text-zinc-400">Descanso</label>
-            <input id="pomo-break-input" type="number" min="1" max="60" value="5" class="w-full bg-transparent text-sm font-bold text-white focus:outline-none" />
+            <label class="block text-[10px] text-zinc-400">Descanso (min)</label>
+            <input id="pomo-break-input" type="number" min="1" max="60" value="15" class="w-full bg-transparent text-sm font-bold text-white focus:outline-none" />
           </div>
           <div class="bg-bg border border-zinc-800 rounded-2xl p-2.5">
             <label class="block text-[10px] text-zinc-400">Premio tk</label>
-            <input id="pomo-reward-input" type="number" min="1" max="50" value="5" class="w-full bg-transparent text-sm font-bold text-emerald-400 focus:outline-none" />
+            <input id="pomo-reward-input" type="number" min="1" max="50" value="10" class="w-full bg-transparent text-sm font-bold text-emerald-400 focus:outline-none" />
           </div>
+          <div class="bg-bg border border-zinc-800 rounded-2xl p-2.5">
+            <label class="block text-[10px] text-zinc-400">Ciclos / bloque</label>
+            <input id="pomo-cycles-input" type="number" min="1" max="12" value="2" class="w-full bg-transparent text-sm font-bold text-amber-400 focus:outline-none" />
+          </div>
+          <div class="bg-bg border border-zinc-800 rounded-2xl p-2.5">
+            <label class="block text-[10px] text-zinc-400">Bloques</label>
+            <input id="pomo-blocks-input" type="number" min="1" max="8" value="2" class="w-full bg-transparent text-sm font-bold text-sky-400 focus:outline-none" />
+          </div>
+          <div class="bg-bg border border-zinc-800 rounded-2xl p-2.5">
+            <label class="block text-[10px] text-zinc-400">Desc. largo</label>
+            <input id="pomo-longbreak-input" type="number" min="0" max="60" value="15" class="w-full bg-transparent text-sm font-bold text-teal-400 focus:outline-none" />
+          </div>
+        </div>
+        <div class="mt-2.5 bg-bg border border-zinc-800 rounded-2xl px-3 py-2.5 flex items-center justify-between text-left">
+          <div>
+            <p class="text-xs font-bold text-white">Cambio automático</p>
+            <p class="text-[10px] text-zinc-400">Cierra directo al terminar el último enfoque</p>
+          </div>
+          <button id="btn-pomo-autoswitch" type="button" class="px-3.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-600 text-white transition">ON</button>
         </div>
         <div class="mt-2.5 bg-bg border border-zinc-800 rounded-2xl p-2.5 text-left">
           <label class="block text-[10px] text-zinc-400 mb-0.5">Categoría que suma progreso</label>
@@ -341,7 +354,7 @@
     </section>
   </main>
 
-  <!-- BOTTOM NAVIGATION BAR (Mobile App Style) -->
+  <!-- BOTTOM NAVIGATION BAR -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 bg-bg/95 backdrop-blur-xl border-t border-zinc-800/90 pb-[env(safe-area-inset-bottom)]">
     <div class="max-w-lg mx-auto grid grid-cols-4 px-2 py-2 gap-1">
       <button data-tab="dashboard" class="tab-btn flex flex-col items-center justify-center py-2 rounded-2xl transition active:scale-95">
@@ -362,6 +375,7 @@
       </button>
     </div>
   </nav>
+
   <!-- MODAL: NEW / EDIT HABIT -->
   <div id="habit-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
     <div class="bg-card border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl">
@@ -550,7 +564,6 @@
       const b = Math.max(1, Math.min(10, parseInt(state.baseScores[cat], 10) || 5));
       state.baseScores[cat] = b;
 
-      // Ventana móvil de los últimos 90 días (3 meses)
       const now = new Date();
       const cutoff = new Date(now.getTime() - 90 * 86400000);
       const cutoffKey = cutoff.toISOString().slice(0, 10);
@@ -559,15 +572,12 @@
         l && l.category === cat && l.date >= cutoffKey && typeof l.impactDelta === 'number' && l.impactDelta !== 0
       );
 
-      // Sumamos el impacto neto de los últimos 90 días y lo suavizamos con el promedio
-      // de días/registros para que un solo fallo no tumbe meses de progreso.
       let rollingDelta = 0;
       if (recentLogs.length > 0) {
         const netImpact = recentLogs.reduce((acc, l) => {
           const signed = l.type === 'negative' ? -Math.abs(l.impactDelta) : Math.abs(l.impactDelta);
           return acc + signed;
         }, 0);
-        // Factor de amortiguación: entre más historial tengas en 90 días, más estable es tu rueda
         const divisor = Math.max(1, Math.sqrt(recentLogs.length));
         rollingDelta = netImpact / divisor;
       }
@@ -580,7 +590,6 @@
     let currentHabitFilter = 'all';
     let radarChart = null;
 
-    // UI Helpers
     function showToast(msg, type = 'success') {
       const c = document.getElementById('toast-container');
       const el = document.createElement('div');
@@ -590,7 +599,7 @@
       el.className = `px-4 py-3 rounded-2xl border text-xs font-bold shadow-2xl backdrop-blur-md transition-all ${cls}`;
       el.textContent = msg;
       c.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2600);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2800);
     }
 
     let confirmCb = null;
@@ -611,7 +620,6 @@
       state.lastPositiveDate = today;
     }
 
-    // Tabs
     function switchTab(id) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${id}`).classList.remove('hidden');
@@ -626,7 +634,6 @@
     }
     document.querySelectorAll('.tab-btn').forEach(btn => btn.onclick = () => switchTab(btn.dataset.tab));
 
-    // Renderers
     function renderAll() {
       renderKPIs();
       renderRadarChart();
@@ -830,7 +837,6 @@
       });
     }
 
-    // Actions
     window.logHabit = (id) => {
       const h = state.habits.find(x => x.id === id);
       if (!h) return;
@@ -865,7 +871,6 @@
       state.rewards = state.rewards.filter(r => r.id !== id); saveState(); renderAll();
     });
 
-    // Screen time
     document.getElementById('btn-validate-screen').onclick = () => {
       const g = parseFloat(document.getElementById('screen-goal-input').value) || 12;
       const a = parseFloat(document.getElementById('screen-actual-input').value);
@@ -885,7 +890,6 @@
       saveState(); renderAll();
     };
 
-    // Reset & Backup
     document.getElementById('btn-reset-data').onclick = () => showConfirm('Reiniciar datos', 'Se borrará tu historial local y volverá a los valores iniciales.', () => {
       state = getDefaultState(); saveState(); renderAll(); showToast('Datos reiniciados.', 'info');
     });
@@ -914,7 +918,6 @@
       reader.readAsText(file);
     };
 
-    // Filters & Modals
     document.querySelectorAll('.habit-filter-btn').forEach(btn => btn.onclick = () => {
       currentHabitFilter = btn.dataset.filter;
       document.querySelectorAll('.habit-filter-btn').forEach(b => {
@@ -975,31 +978,13 @@
       const editId = habitEditIdInput.value;
       if (editId) {
         const idx = state.habits.findIndex(x => x.id === editId);
-        if (idx !== -1) {
-          state.habits[idx] = { ...state.habits[idx], name, category, type, tokens, impact };
-        }
+        if (idx !== -1) state.habits[idx] = { ...state.habits[idx], name, category, type, tokens, impact };
         showToast('Hábito actualizado.');
       } else {
         state.habits.push({ id: 'h_' + Date.now(), name, category, type, tokens, impact });
         showToast('Hábito guardado.');
       }
       saveState(); renderAll(); habitModal.classList.add('hidden'); e.target.reset();
-    };
-    document.querySelectorAll('.habit-preset-chip').forEach(b => b.onclick = () => document.getElementById('habit-tokens').value = b.dataset.habitPreset);
-    document.getElementById('habit-form').onsubmit = (e) => {
-      e.preventDefault();
-      const name = document.getElementById('habit-name').value.trim();
-      const type = document.getElementById('habit-type').value;
-      if (!name) return;
-      state.habits.push({
-        id: 'h_' + Date.now(), name,
-        category: document.getElementById('habit-category').value,
-        type,
-        tokens: type === 'positive' ? (parseInt(document.getElementById('habit-tokens').value, 10) || 0) : 0,
-        impact: parseInt(document.getElementById('habit-impact').value, 10) || 5
-      });
-      saveState(); renderAll(); habitModal.classList.add('hidden'); e.target.reset();
-      showToast('Hábito guardado.');
     };
 
     const rewardModal = document.getElementById('reward-modal');
@@ -1019,70 +1004,206 @@
       showToast('Recompensa guardada.');
     };
 
-    // POMODORO
-    let timerMode = 'work', timerRunning = false, timerInt = null, remSec = 25 * 60;
+    // ==================== POMODORO: MÓDULOS · CICLOS · BLOQUES ====================
+    // timerMode: 'work' | 'break' | 'longbreak'
+    let timerMode = 'work', timerRunning = false, timerInt = null;
+    let currentBlock = 1, currentCycle = 1, autoSwitch = true, alarmCtx = null;
+    let remSec = 45 * 60;
+
     const fmt = (s) => `${Math.floor(s / 60).toString().padStart(2, '0')}:${(s % 60).toString().padStart(2, '0')}`;
+
+    function getPomoConfig() {
+      return {
+        workMins: Math.max(1, parseInt(document.getElementById('pomo-work-input').value, 10) || 45),
+        breakMins: Math.max(1, parseInt(document.getElementById('pomo-break-input').value, 10) || 15),
+        cyclesPerBlock: Math.max(1, parseInt(document.getElementById('pomo-cycles-input').value, 10) || 2),
+        totalBlocks: Math.max(1, parseInt(document.getElementById('pomo-blocks-input').value, 10) || 2),
+        longBreakMins: Math.max(0, parseInt(document.getElementById('pomo-longbreak-input').value, 10) || 0),
+        reward: Math.max(1, parseInt(document.getElementById('pomo-reward-input').value, 10) || 10),
+        cat: document.getElementById('pomo-category-select').value || 'Productividad y Enfoque'
+      };
+    }
+
+    function unlockAlarmAudio() {
+      try {
+        if (!alarmCtx) alarmCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (alarmCtx.state === 'suspended') alarmCtx.resume();
+      } catch (e) {}
+    }
+
     function updateTimerUI() {
+      const cfg = getPomoConfig();
       document.getElementById('timer-display').textContent = fmt(remSec);
+      const cl = document.getElementById('timer-cycle-label');
+      if (cl) {
+        cl.textContent = timerMode === 'longbreak'
+          ? `Entre Bloque ${currentBlock} y ${currentBlock + 1}`
+          : `Bloque ${Math.min(currentBlock, cfg.totalBlocks)}/${cfg.totalBlocks} · Ciclo ${Math.min(currentCycle, cfg.cyclesPerBlock)}/${cfg.cyclesPerBlock}`;
+      }
       const b = document.getElementById('timer-mode-badge');
-      b.innerHTML = timerMode === 'work' ? '<span>🔥</span> Bloque de Enfoque' : '<span>☕</span> Descanso';
-      b.className = timerMode === 'work'
-        ? 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 mb-6'
-        : 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mb-6';
+      if (timerMode === 'work') {
+        b.innerHTML = '<span>🔥</span> Módulo de Enfoque';
+        b.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 mb-4';
+      } else if (timerMode === 'longbreak') {
+        b.innerHTML = '<span>🌿</span> Descanso Largo';
+        b.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-sky-500/15 text-sky-400 border border-sky-500/30 mb-4';
+      } else {
+        b.innerHTML = '<span>☕</span> Módulo de Descanso';
+        b.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mb-4';
+      }
       document.getElementById('btn-timer-start').textContent = timerRunning ? 'Pausar' : 'Iniciar';
     }
-    function playAlarm() {
+
+    function playAlarm(isSessionEnd = false) {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        [0, 0.35, 0.7].forEach(d => {
+        if (navigator.vibrate) navigator.vibrate(isSessionEnd ? [200, 100, 200, 100, 350] : [200, 100, 200]);
+        unlockAlarmAudio();
+        const ctx = alarmCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const notes = isSessionEnd ? [523.25, 659.25, 783.99, 1046.5] : [660, 880, 660];
+        notes.forEach((freq, i) => {
+          const d = i * 0.25;
           const o = ctx.createOscillator(), g = ctx.createGain();
-          o.frequency.value = d === 0.7 ? 880 : 660;
+          o.type = 'triangle';
+          o.frequency.value = freq;
           g.gain.setValueAtTime(0.01, ctx.currentTime + d);
-          g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + d + 0.03);
-          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + d + 0.28);
+          g.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + d + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + d + 0.35);
           o.connect(g); g.connect(ctx.destination);
-          o.start(ctx.currentTime + d); o.stop(ctx.currentTime + d + 0.3);
+          o.start(ctx.currentTime + d); o.stop(ctx.currentTime + d + 0.38);
         });
       } catch (e) {}
     }
+
+    function startTimerLoop() {
+      if (timerInt) clearInterval(timerInt);
+      timerRunning = true;
+      timerInt = setInterval(() => { if (--remSec <= 0) completeTimer(); else updateTimerUI(); }, 1000);
+    }
+
     function completeTimer() {
-      clearInterval(timerInt); timerInt = null; timerRunning = false; playAlarm();
+      clearInterval(timerInt); timerInt = null; timerRunning = false;
+      const cfg = getPomoConfig();
+
       if (timerMode === 'work') {
-        const rw = parseInt(document.getElementById('pomo-reward-input').value, 10) || 5;
-        const cat = document.getElementById('pomo-category-select').value || 'Productividad y Enfoque';
-        state.tokens += rw; updateStreak();
-        state.logs.unshift({ id: 'l_' + Date.now(), date: getTodayKey(), time: getTimeStr(), text: `Pomodoro ${mins} min`, category: cat, type: 'positive', tokensDelta: rw, impactDelta: 6 });
-        recalcScore(cat);
-        saveState(); renderAll(); showToast(`¡Bloque completado! +${rw} tk`);
-        timerMode = 'break'; remSec = (parseInt(document.getElementById('pomo-break-input').value, 10) || 5) * 60;
+        state.tokens += cfg.reward;
+        updateStreak();
+        state.logs.unshift({
+          id: 'l_' + Date.now(),
+          date: getTodayKey(),
+          time: getTimeStr(),
+          text: `Enfoque ${cfg.workMins}m (B${currentBlock}/${cfg.totalBlocks} · C${currentCycle}/${cfg.cyclesPerBlock})`,
+          category: cfg.cat,
+          type: 'positive',
+          tokensDelta: cfg.reward,
+          impactDelta: 6
+        });
+        recalcScore(cfg.cat);
+        saveState(); renderAll();
+
+        const isLastCycleOfBlock = currentCycle >= cfg.cyclesPerBlock;
+        const isLastBlock = currentBlock >= cfg.totalBlocks;
+
+        // Último módulo de enfoque del último bloque: terminar directamente sin descanso extra
+        if (isLastCycleOfBlock && isLastBlock) {
+          playAlarm(true);
+          showToast(`¡Sesión completada! +${cfg.reward} tk · Buen trabajo`);
+          currentBlock = 1;
+          currentCycle = 1;
+          timerMode = 'work';
+          remSec = cfg.workMins * 60;
+          updateTimerUI();
+          return;
+        }
+
+        playAlarm(false);
+        if (isLastCycleOfBlock && !isLastBlock) {
+          // Fin de bloque intermedio: descanso largo adicional (si está configurado > 0)
+          if (cfg.longBreakMins > 0) {
+            timerMode = 'longbreak';
+            remSec = cfg.longBreakMins * 60;
+            showToast(`¡Bloque ${currentBlock} listo! +${cfg.reward} tk · Descanso largo ${cfg.longBreakMins}m`);
+          } else {
+            timerMode = 'break';
+            remSec = cfg.breakMins * 60;
+            showToast(`¡Bloque ${currentBlock} listo! +${cfg.reward} tk · Descanso ${cfg.breakMins}m`);
+          }
+        } else {
+          timerMode = 'break';
+          remSec = cfg.breakMins * 60;
+          showToast(`¡Enfoque listo! +${cfg.reward} tk · Toca descanso`);
+        }
+      } else if (timerMode === 'longbreak') {
+        playAlarm(false);
+        currentBlock += 1;
+        currentCycle = 1;
+        timerMode = 'work';
+        remSec = cfg.workMins * 60;
+        showToast(`¡Arranca Bloque ${currentBlock} de ${cfg.totalBlocks}!`, 'info');
       } else {
-        showToast('¡Descanso terminado!', 'info');
-        timerMode = 'work'; remSec = (parseInt(document.getElementById('pomo-work-input').value, 10) || 25) * 60;
+        playAlarm(false);
+        if (currentCycle >= cfg.cyclesPerBlock && currentBlock < cfg.totalBlocks) {
+          currentBlock += 1;
+          currentCycle = 1;
+          showToast(`¡Arranca Bloque ${currentBlock} de ${cfg.totalBlocks}!`, 'info');
+        } else {
+          currentCycle += 1;
+          showToast(`¡Descanso terminado! Ciclo ${currentCycle}/${cfg.cyclesPerBlock}`, 'info');
+        }
+        timerMode = 'work';
+        remSec = cfg.workMins * 60;
       }
+
+      if (autoSwitch) startTimerLoop();
       updateTimerUI();
     }
+
+    document.getElementById('btn-pomo-autoswitch').onclick = (e) => {
+      autoSwitch = !autoSwitch;
+      e.target.textContent = autoSwitch ? 'ON' : 'OFF';
+      e.target.className = autoSwitch
+        ? 'px-3.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-600 text-white transition'
+        : 'px-3.5 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-800 border border-zinc-700 text-zinc-400 transition';
+    };
+
+    ['pomo-cycles-input', 'pomo-blocks-input', 'pomo-longbreak-input'].forEach(id => {
+      document.getElementById(id).onchange = () => updateTimerUI();
+    });
+    document.getElementById('pomo-work-input').onchange = () => {
+      if (!timerRunning && timerMode === 'work') {
+        remSec = getPomoConfig().workMins * 60;
+        updateTimerUI();
+      }
+    };
+    document.getElementById('pomo-break-input').onchange = () => {
+      if (!timerRunning && timerMode === 'break') {
+        remSec = getPomoConfig().breakMins * 60;
+        updateTimerUI();
+      }
+    };
+
     document.getElementById('btn-timer-start').onclick = () => {
+      unlockAlarmAudio();
       if (timerRunning) { clearInterval(timerInt); timerInt = null; timerRunning = false; }
-      else { timerRunning = true; timerInt = setInterval(() => { if (--remSec <= 0) completeTimer(); else updateTimerUI(); }, 1000); }
+      else { startTimerLoop(); }
       updateTimerUI();
     };
     document.getElementById('btn-timer-reset').onclick = () => {
       clearInterval(timerInt); timerInt = null; timerRunning = false;
-      remSec = (timerMode === 'work' ? parseInt(document.getElementById('pomo-work-input').value, 10) : parseInt(document.getElementById('pomo-break-input').value, 10)) * 60;
+      currentBlock = 1; currentCycle = 1; timerMode = 'work';
+      remSec = getPomoConfig().workMins * 60;
       updateTimerUI();
     };
     document.getElementById('btn-timer-skip').onclick = () => {
-      clearInterval(timerInt); timerInt = null; timerRunning = false;
-      timerMode = timerMode === 'work' ? 'break' : 'work';
-      remSec = (timerMode === 'work' ? parseInt(document.getElementById('pomo-work-input').value, 10) : parseInt(document.getElementById('pomo-break-input').value, 10)) * 60;
-      updateTimerUI();
+      completeTimer();
     };
     document.querySelectorAll('.preset-btn').forEach(b => b.onclick = () => {
-      clearInterval(timerInt); timerInt = null; timerRunning = false; timerMode = 'work';
+      clearInterval(timerInt); timerInt = null; timerRunning = false;
+      currentBlock = 1; currentCycle = 1; timerMode = 'work';
       document.getElementById('pomo-work-input').value = b.dataset.work;
       document.getElementById('pomo-break-input').value = b.dataset.break;
       document.getElementById('pomo-reward-input').value = b.dataset.reward;
-      remSec = parseInt(b.dataset.work, 10) * 60; updateTimerUI();
+      remSec = parseInt(b.dataset.work, 10) * 60;
+      updateTimerUI();
     });
 
     // Ambient Audio
@@ -1121,7 +1242,7 @@
     document.getElementById('btn-wakelock').onclick = async () => {
       const btn = document.getElementById('btn-wakelock'), st = document.getElementById('wakelock-status');
       if (!('wakeLock' in navigator)) return showToast('No soportado en este navegador.', 'error');
-      if (wl) { await wl.release(); wl = null; btn.textContent = 'OFF'; st.textContent = 'Inactivo'; }
+      if (wl) { await wl.release(); wl = null; btn.textContent = 'OFF'; btn.className = 'px-4 py-2 rounded-2xl text-xs font-bold bg-zinc-800 border border-zinc-700 text-zinc-300 transition'; st.textContent = 'Inactivo'; }
       else {
         try {
           wl = await navigator.wakeLock.request('screen');
@@ -1130,6 +1251,40 @@
         } catch (e) {}
       }
     };
+
+    // Fullscreen API
+    const fsBtn = document.getElementById('btn-fullscreen');
+    const fsIcon = document.getElementById('fullscreen-icon');
+    function updateFullscreenUI() {
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if (fsIcon) fsIcon.textContent = isFs ? '🗗' : '⛶';
+      if (fsBtn) {
+        fsBtn.title = isFs ? 'Salir de pantalla completa' : 'Pantalla completa';
+        fsBtn.classList.toggle('border-emerald-500/50', isFs);
+        fsBtn.classList.toggle('text-emerald-400', isFs);
+      }
+    }
+    if (fsBtn) {
+      fsBtn.onclick = async () => {
+        try {
+          const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+          if (!isFs) {
+            const el = document.documentElement;
+            if (el.requestFullscreen) await el.requestFullscreen();
+            else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+            else showToast('Pantalla completa no soportada aquí.', 'info');
+          } else {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+          }
+        } catch (e) {
+          showToast('No se pudo activar pantalla completa.', 'info');
+        }
+      };
+    }
+    document.addEventListener('fullscreenchange', updateFullscreenUI);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenUI);
+    updateFullscreenUI();
 
     // YouTube
     function loadYT(id) {
