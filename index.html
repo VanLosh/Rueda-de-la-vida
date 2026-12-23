@@ -1006,11 +1006,74 @@
 
     // ==================== POMODORO: MÓDULOS · CICLOS · BLOQUES ====================
     // timerMode: 'work' | 'break' | 'longbreak'
+    const POMO_STORAGE_KEY = 'rueda_vida_pomo_v1';
     let timerMode = 'work', timerRunning = false, timerInt = null;
     let currentBlock = 1, currentCycle = 1, autoSwitch = true, alarmCtx = null;
     let remSec = 45 * 60;
+    let timerEndTime = null;
 
-    const fmt = (s) => `${Math.floor(s / 60).toString().padStart(2, '0')}:${(s % 60).toString().padStart(2, '0')}`;
+    const fmt = (s) => `${Math.floor(Math.max(0, s) / 60).toString().padStart(2, '0')}:${(Math.max(0, s) % 60).toString().padStart(2, '0')}`;
+
+    function savePomoState() {
+      try {
+        localStorage.setItem(POMO_STORAGE_KEY, JSON.stringify({
+          timerMode,
+          timerRunning,
+          currentBlock,
+          currentCycle,
+          autoSwitch,
+          remSec,
+          timerEndTime,
+          cfg: getPomoConfig()
+        }));
+      } catch (e) {}
+    }
+
+    function loadPomoState() {
+      try {
+        const raw = localStorage.getItem(POMO_STORAGE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p.cfg) {
+          document.getElementById('pomo-work-input').value = p.cfg.workMins || 45;
+          document.getElementById('pomo-break-input').value = p.cfg.breakMins || 15;
+          document.getElementById('pomo-cycles-input').value = p.cfg.cyclesPerBlock || 2;
+          document.getElementById('pomo-blocks-input').value = p.cfg.totalBlocks || 2;
+          document.getElementById('pomo-longbreak-input').value = p.cfg.longBreakMins ?? 15;
+          document.getElementById('pomo-reward-input').value = p.cfg.reward || 10;
+          if (p.cfg.cat) document.getElementById('pomo-category-select').value = p.cfg.cat;
+        }
+        timerMode = p.timerMode || 'work';
+        currentBlock = p.currentBlock || 1;
+        currentCycle = p.currentCycle || 1;
+        autoSwitch = typeof p.autoSwitch === 'boolean' ? p.autoSwitch : true;
+        remSec = typeof p.remSec === 'number' ? p.remSec : (getPomoConfig().workMins * 60);
+        timerEndTime = p.timerEndTime || null;
+
+        const autoBtn = document.getElementById('btn-pomo-autoswitch');
+        if (autoBtn) {
+          autoBtn.textContent = autoSwitch ? 'ON' : 'OFF';
+          autoBtn.className = autoSwitch
+            ? 'px-3.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-600 text-white transition'
+            : 'px-3.5 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-800 border border-zinc-700 text-zinc-400 transition';
+        }
+
+        if (p.timerRunning && timerEndTime) {
+          const left = Math.round((timerEndTime - Date.now()) / 1000);
+          if (left <= 0) {
+            remSec = 0;
+            timerEndTime = null;
+            timerRunning = false;
+            completeTimer();
+          } else {
+            remSec = left;
+            startTimerLoop();
+          }
+        } else {
+          timerRunning = false;
+        }
+      } catch (e) {}
+    }
 
     function getPomoConfig() {
       return {
@@ -1077,11 +1140,17 @@
     function startTimerLoop() {
       if (timerInt) clearInterval(timerInt);
       timerRunning = true;
-      timerInt = setInterval(() => { if (--remSec <= 0) completeTimer(); else updateTimerUI(); }, 1000);
+      timerEndTime = Date.now() + remSec * 1000;
+      savePomoState();
+      timerInt = setInterval(() => {
+        const left = Math.round((timerEndTime - Date.now()) / 1000);
+        remSec = Math.max(0, left);
+        if (remSec <= 0) completeTimer(); else updateTimerUI();
+      }, 1000);
     }
 
     function completeTimer() {
-      clearInterval(timerInt); timerInt = null; timerRunning = false;
+      clearInterval(timerInt); timerInt = null; timerRunning = false; timerEndTime = null;
       const cfg = getPomoConfig();
 
       if (timerMode === 'work') {
@@ -1154,6 +1223,7 @@
       }
 
       if (autoSwitch) startTimerLoop();
+      else savePomoState();
       updateTimerUI();
     }
 
@@ -1163,10 +1233,65 @@
       e.target.className = autoSwitch
         ? 'px-3.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-600 text-white transition'
         : 'px-3.5 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-800 border border-zinc-700 text-zinc-400 transition';
+      savePomoState();
     };
 
     ['pomo-cycles-input', 'pomo-blocks-input', 'pomo-longbreak-input'].forEach(id => {
-      document.getElementById(id).onchange = () => updateTimerUI();
+      document.getElementById(id).onchange = () => { savePomoState(); updateTimerUI(); };
+    });
+    document.getElementById('pomo-work-input').onchange = () => {
+      if (!timerRunning && timerMode === 'work') {
+        remSec = getPomoConfig().workMins * 60;
+        savePomoState();
+        updateTimerUI();
+      }
+    };
+    document.getElementById('pomo-break-input').onchange = () => {
+      if (!timerRunning && timerMode === 'break') {
+        remSec = getPomoConfig().breakMins * 60;
+        savePomoState();
+        updateTimerUI();
+      }
+    };
+
+    document.getElementById('btn-timer-start').onclick = () => {
+      unlockAlarmAudio();
+      if (timerRunning) {
+        clearInterval(timerInt); timerInt = null; timerRunning = false;
+        if (timerEndTime) remSec = Math.max(0, Math.round((timerEndTime - Date.now()) / 1000));
+        timerEndTime = null;
+        savePomoState();
+      }
+      else { startTimerLoop(); }
+      updateTimerUI();
+    };
+    document.getElementById('btn-timer-reset').onclick = () => {
+      clearInterval(timerInt); timerInt = null; timerRunning = false; timerEndTime = null;
+      currentBlock = 1; currentCycle = 1; timerMode = 'work';
+      remSec = getPomoConfig().workMins * 60;
+      savePomoState();
+      updateTimerUI();
+    };
+    document.getElementById('btn-timer-skip').onclick = () => {
+      completeTimer();
+    };
+    document.querySelectorAll('.preset-btn').forEach(b => b.onclick = () => {
+      clearInterval(timerInt); timerInt = null; timerRunning = false; timerEndTime = null;
+      currentBlock = 1; currentCycle = 1; timerMode = 'work';
+      document.getElementById('pomo-work-input').value = b.dataset.work;
+      document.getElementById('pomo-break-input').value = b.dataset.break;
+      document.getElementById('pomo-reward-input').value = b.dataset.reward;
+      remSec = parseInt(b.dataset.work, 10) * 60;
+      savePomoState();
+      updateTimerUI();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && timerRunning && timerEndTime) {
+        const left = Math.round((timerEndTime - Date.now()) / 1000);
+        if (left <= 0) { remSec = 0; completeTimer(); }
+        else { remSec = left; updateTimerUI(); }
+      }
     });
     document.getElementById('pomo-work-input').onchange = () => {
       if (!timerRunning && timerMode === 'work') {
@@ -1312,6 +1437,7 @@
 
     switchTab('dashboard');
     setSound('none');
+    loadPomoState();
     updateTimerUI();
     renderAll();
   </script>
